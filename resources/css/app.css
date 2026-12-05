@@ -1,0 +1,94 @@
+/*
+ * App stylesheet: the Cornlight palette (docs/design-tokens.css) for Tailwind CSS v4.
+ * Built by @tailwindcss/vite. @source paths are relative to this file (resources/css).
+ */
+@import "tailwindcss";
+@import "@fontsource-variable/dm-sans";
+@plugin "@tailwindcss/forms";
+
+@source "../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php";
+@source "../../storage/framework/views/*.php";
+@source "../**/*.blade.php";
+@source "../**/*.js";
+/* Chip classes come from enums (chip()) and icon/menu config, so scan PHP too. */
+@source "../../app/**/*.php";
+@source "../../config/navigation.php";
+
+@theme {
+  --font-sans: "DM Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Brand */
+  --color-primary: #2F6B3D;          /* forest green: navigation, structure, brand */
+  --color-primary-hover: #255730;
+  --color-primary-soft: #EAF4EC;     /* active nav, success chips */
+  --color-accent: #ABF600;           /* lime: primary CTA, focal highlight */
+  --color-accent-hover: #9DE300;
+  --color-accent-soft: #F2FFD2;
+  --color-maize: #D9A514;            /* maize yellow: attention, waiting-for-you, stock low */
+  --color-maize-soft: #FBF2D2;
+
+  /* Neutrals */
+  --color-canvas: #F7F8F2;           /* page background (never pure white) */
+  --color-surface: #FFFFFF;          /* cards, tables, dialogs */
+  --color-surface-muted: #F1F4EE;    /* table header, badges */
+  --color-ink: #111111;              /* main text */
+  --color-ink-muted: #55615A;        /* secondary text */
+  --color-line: #DCE2DA;             /* borders, dividers */
+  --color-line-strong: #CBD4CB;
+
+  /* Semantic */
+  --color-success: #2F6B3D;
+  --color-warning: #8A6210;          /* text on maize-soft */
+  --color-danger: #C23A2B;
+  --color-danger-soft: #FBE9E7;
+  --color-focus: #1E6FB8;
+
+  /* Shape */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+
+  /* Depth */
+  --shadow-card: 0 6px 18px rgba(17, 17, 17, 0.08);
+  --shadow-overlay: 0 12px 28px rgba(17, 17, 17, 0.14);
+}
+
+@layer base {
+  html { @apply font-sans antialiased; }
+  body { @apply bg-canvas text-ink text-sm leading-normal; }
+  * { @apply border-line; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-focus/40; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  button:not(:disabled), [role="button"] { cursor: pointer; }
+}
+
+/* Components. In v4, classes that other classes @apply must be declared with @utility. */
+@utility btn {
+  @apply inline-flex h-[42px] items-center justify-center gap-2 rounded-full border border-transparent px-[18px] text-sm font-bold whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-50;
+}
+@utility btn-primary { @apply btn bg-accent text-ink hover:bg-accent-hover; }
+@utility btn-secondary { @apply btn border-line bg-surface text-ink hover:bg-surface-muted; }
+@utility btn-ghost { @apply btn px-2.5 text-primary hover:bg-surface-muted; }
+@utility btn-danger { @apply btn bg-danger/10 text-danger hover:bg-danger/20; }
+
+@utility input {
+  @apply h-[42px] w-full rounded-md border-line bg-surface px-3.5 text-sm text-ink placeholder:text-ink-muted/70 focus:border-focus focus:ring-focus/30;
+}
+@utility label { @apply mb-1.5 block text-[13px] font-bold text-ink; }
+
+@utility card { @apply rounded-lg border border-line bg-surface p-6; }
+
+/* Chips: pill-shaped; every chip shows text, never color alone */
+@utility chip { @apply inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-bold; }
+@utility chip-neutral { @apply chip border-line bg-surface-muted text-ink-muted; }
+@utility chip-success { @apply chip border-primary/20 bg-primary-soft text-primary; }
+@utility chip-active { @apply chip border-accent/60 bg-accent-soft text-ink; }
+@utility chip-attention { @apply chip border-warning/30 bg-maize-soft text-warning; }
+@utility chip-danger { @apply chip border-danger/30 bg-danger-soft text-danger; }
+
+@layer components {
+  .data-table { @apply w-full text-sm; }
+  .data-table thead th { @apply whitespace-nowrap bg-surface-muted px-4 py-3 text-left text-xs font-bold text-ink-muted; }
+  .data-table tbody td { @apply whitespace-nowrap border-t border-line px-4 py-3 align-middle; }
+}
