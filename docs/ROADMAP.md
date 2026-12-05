@@ -9,7 +9,7 @@ How to work a task is in [`CLAUDE.md`](../CLAUDE.md). The feature IDs (A-xx, B-x
 | Milestone | Tag | Target | Tasks |
 |---|---|---|---|
 | M0 Foundation | `v0.1.0` | Sat 5 – Sun 6 Dec | T0.1 `review` · T0.2 `review` · T0.3 `review` · T0.4 `review` · T0.5 `review` |
-| M1 Domain model | — | Mon 7 Dec | T1.1 `todo` · T1.2 `todo` · T1.3 `todo` · T1.4 `todo` |
+| M1 Domain model | — | Mon 7 Dec | T1.1 `review` · T1.2 `review` · T1.3 `review` · T1.4 `review` |
 | M2 Master data & stock | `v0.2.0` | Tue 8 – Wed 9 Dec | T2.1 `todo` · T2.2 `todo` · T2.3 `todo` · T2.4 `todo` · T2.5 `todo` · T2.6 `todo` |
 | M3 Orders & price offers | `v0.3.0` | Thu 10 – Sat 12 Dec | T3.1 `todo` · T3.2 `todo` · T3.3 `todo` · T3.4 `todo` · T3.5 `todo` · T3.6 `todo` |
 | M4 Shipments & payments | `v0.4.0` | Mon 14 – Wed 16 Dec | T4.1 `todo` · T4.2 `todo` · T4.3 `todo` · T4.4 `todo` · T4.5 `todo` · T4.6 `todo` |
