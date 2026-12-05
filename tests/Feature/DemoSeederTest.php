@@ -51,14 +51,18 @@ function tableCounts(): array
         ->all();
 }
 
-it('seeds only the admin outside the local environment', function () {
+it('seeds only the admin outside local: no test@example.com, no DATA DEMO rows', function () {
     $this->app['env'] = 'testing';
 
     $this->seed(DatabaseSeeder::class);
 
     expect(User::where('role', Role::Admin)->count())->toBe(1)
+        ->and(User::count())->toBe(1)
+        ->and(User::where('email', 'test@example.com')->exists())->toBeFalse()
         ->and(Customer::count())->toBe(0)
-        ->and(Order::count())->toBe(0);
+        ->and(Order::count())->toBe(0)
+        ->and(Vehicle::where('notes', DemoSeeder::MARKER)->exists())->toBeFalse()
+        ->and(StockMovement::count())->toBe(0);
 });
 
 it('seeds demo data with orders in every status', function () {
