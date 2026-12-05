@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview gaya: SIM Distribusi Jagung UD Prasetya</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="flex min-h-screen">
+  <!-- Sidebar -->
+  <aside class="hidden md:flex w-[232px] shrink-0 flex-col border-r border-line bg-surface">
+    <div class="flex items-center gap-3 px-5 pt-6">
+      <div class="flex h-10 w-10 items-end justify-center gap-[3px] rounded-[10px] bg-primary p-2" aria-hidden="true">
+        <span class="block w-1 rounded-t-sm bg-accent h-[7px]"></span>
+        <span class="block w-1 rounded-t-sm bg-accent h-[14px]"></span>
+        <span class="block w-1 rounded-t-sm bg-accent h-[10px]"></span>
+      </div>
+      <div>
+        <p class="text-base font-bold tracking-tight">UD Prasetya</p>
+        <p class="text-xs text-ink-muted">Distribusi jagung</p>
+      </div>
+    </div>
+    <nav class="mt-6 flex flex-col gap-1.5 px-3 text-sm font-bold text-ink-muted" aria-label="Navigasi utama">
+      <a class="flex min-h-[42px] items-center gap-3 rounded-md px-3 bg-primary-soft text-ink" aria-current="page" href="#">▦ Dasbor</a>
+      <a class="flex min-h-[42px] items-center gap-3 rounded-md px-3 hover:bg-surface-muted" href="#">▤ Pesanan <span class="ml-auto chip-attention">3</span></a>
+      <a class="flex min-h-[42px] items-center gap-3 rounded-md px-3 hover:bg-surface-muted" href="#">▥ Persediaan</a>
+      <a class="flex min-h-[42px] items-center gap-3 rounded-md px-3 hover:bg-surface-muted" href="#">⛟ Pengiriman</a>
+      <a class="flex min-h-[42px] items-center gap-3 rounded-md px-3 hover:bg-surface-muted" href="#">◫ Pembayaran</a>
+      <a class="flex min-h-[42px] items-center gap-3 rounded-md px-3 hover:bg-surface-muted" href="#">☺ Pelanggan</a>
+      <a class="flex min-h-[42px] items-center gap-3 rounded-md px-3 hover:bg-surface-muted" href="#">▣ Kendaraan &amp; Pengemudi</a>
+      <a class="flex min-h-[42px] items-center gap-3 rounded-md px-3 hover:bg-surface-muted" href="#">▧ Laporan</a>
+      <a class="flex min-h-[42px] items-center gap-3 rounded-md px-3 hover:bg-surface-muted" href="#">⚙ Pengaturan</a>
+    </nav>
+  </aside>
+
+  <!-- Main -->
+  <main class="min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8">
+    <div class="mx-auto max-w-[1440px] space-y-8">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="chip-neutral mb-3">DATA DEMO</p>
+          <h1 class="text-[32px] font-bold leading-tight tracking-tight">Dasbor</h1>
+          <p class="mt-1 text-ink-muted">Ringkasan stok, pesanan, dan pengiriman hari ini.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button class="btn-secondary">Catat stok masuk</button>
+          <button class="btn-primary">Jadwalkan pengiriman</button>
+        </div>
+      </div>
+
+      <section class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div class="card lg:col-span-2">
+          <p class="text-[13px] font-bold text-ink-muted">Stok tersedia</p>
+          <p class="mt-2 text-[48px] font-bold leading-none tracking-tight tabular">42.500 <span class="text-2xl text-ink-muted">kg</span></p>
+          <p class="mt-2 text-ink-muted tabular">42,5 ton siap dijual</p>
+          <dl class="mt-6 grid grid-cols-2 gap-4 border-t border-line pt-4 tabular">
+            <div><dt class="text-xs text-ink-muted">Di gudang</dt><dd class="text-lg font-bold">58.500 kg</dd></div>
+            <div><dt class="text-xs text-ink-muted">Dialokasikan ke pesanan disetujui</dt><dd class="text-lg font-bold">16.000 kg</dd></div>
+          </dl>
+        </div>
+        <div class="card">
+          <p class="text-lg font-bold">Perlu tindakan</p>
+          <ul class="mt-4 space-y-3">
+            <li class="flex items-center justify-between"><span>Pesanan menunggu penawaran</span><span class="chip-attention">3</span></li>
+            <li class="flex items-center justify-between"><span>Disetujui, belum dijadwalkan</span><span class="chip-attention">2</span></li>
+            <li class="flex items-center justify-between"><span>Pengiriman hari ini</span><span class="chip-active">1</span></li>
+            <li class="flex items-center justify-between border-t border-line pt-3"><span>Total piutang</span><span class="font-bold tabular">Rp 64.250.000</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div class="card min-w-0 p-0 overflow-hidden lg:col-span-2">
+          <div class="flex items-center justify-between px-6 pt-5 pb-4">
+            <p class="text-lg font-bold">Pesanan terbaru</p>
+            <a class="btn-ghost" href="#">Lihat semua</a>
+          </div>
+          <div class="overflow-x-auto">
+          <table class="data-table">
+            <thead><tr><th>Pesanan</th><th>Pelanggan</th><th>Tujuan</th><th class="text-right!">Jumlah</th><th>Status</th><th>Bayar</th></tr></thead>
+            <tbody class="tabular">
+              <tr><td class="font-bold">ORD-2612-0014</td><td>Toko Contoh A</td><td>Bangli</td><td class="text-right">8.000 kg</td><td><span class="chip-neutral">Menunggu penawaran</span></td><td>—</td></tr>
+              <tr><td class="font-bold">ORD-2612-0013</td><td>Peternakan Contoh B</td><td>Tabanan</td><td class="text-right">10.000 kg</td><td><span class="chip-neutral">Ditawarkan</span></td><td>—</td></tr>
+              <tr><td class="font-bold">ORD-2612-0011</td><td>UD Contoh C</td><td>Karangasem</td><td class="text-right">6.000 kg</td><td><span class="chip-active">Dalam pengiriman</span></td><td><span class="chip-neutral">Sebagian</span></td></tr>
+              <tr><td class="font-bold">ORD-2612-0009</td><td>Toko Contoh A</td><td>Bangli</td><td class="text-right">7.500 kg</td><td><span class="chip-success">Selesai</span></td><td><span class="chip-success">Lunas</span></td></tr>
+              <tr><td class="font-bold">ORD-2612-0008</td><td>CV Contoh D</td><td>Tabanan</td><td class="text-right">5.000 kg</td><td><span class="chip-danger">Ditolak pembeli</span></td><td>—</td></tr>
+            </tbody>
+          </table>
+          </div>
+        </div>
+
+        <!-- Buyer-side offer card, shown here for reference -->
+        <div class="card space-y-4">
+          <div class="flex items-center justify-between">
+            <p class="text-lg font-bold">Tampilan pembeli</p>
+            <span class="chip-attention">Perlu respons Anda</span>
+          </div>
+          <p class="text-ink-muted">Penawaran harga untuk <b class="text-ink">ORD-2612-0013</b></p>
+          <dl class="space-y-2 tabular">
+            <div class="flex justify-between"><dt class="text-ink-muted">Jumlah</dt><dd class="font-bold">10.000 kg</dd></div>
+            <div class="flex justify-between"><dt class="text-ink-muted">Harga / kg</dt><dd class="font-bold">Rp 5.600</dd></div>
+            <div class="flex justify-between border-t border-line pt-2"><dt class="font-bold">Total</dt><dd class="text-lg font-bold">Rp 56.000.000</dd></div>
+            <div class="flex justify-between"><dt class="text-ink-muted">Berlaku hingga</dt><dd>7 Des 2026</dd></div>
+          </dl>
+          <div class="flex gap-2">
+            <button class="btn-primary flex-1">Setujui harga</button>
+            <button class="btn-secondary flex-1">Tolak</button>
+          </div>
+          <div>
+            <label class="label" for="alasan">Alasan menolak (opsional)</label>
+            <input id="alasan" class="input" placeholder="mis. harga terlalu tinggi">
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <p class="text-lg font-bold">Status pengiriman KRM-2612-0007</p>
+        <ol class="mt-5 grid gap-4 sm:grid-cols-3">
+          <li class="rounded-md border border-primary/20 bg-primary-soft p-4"><p class="font-bold">Dijadwalkan</p><p class="text-xs text-ink-muted">4 Des 2026, 16.10 WITA</p></li>
+          <li class="rounded-md border border-accent/60 bg-accent-soft p-4"><p class="font-bold">Dalam pengiriman</p><p class="text-xs text-ink-muted">5 Des 2026, 06.30 WITA · DR 0000 XX</p></li>
+          <li class="rounded-md border border-line bg-surface-muted p-4 text-ink-muted"><p class="font-bold">Selesai</p><p class="text-xs">Belum</p></li>
+        </ol>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>
