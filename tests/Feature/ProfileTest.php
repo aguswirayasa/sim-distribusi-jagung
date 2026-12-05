@@ -83,3 +83,20 @@ test('correct password must be provided to delete account', function () {
 
     $this->assertNotNull($user->fresh());
 });
+
+test('an admin cannot delete their own account', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)->get('/profile')->assertOk()->assertDontSee('Hapus Akun');
+
+    $this->actingAs($admin)
+        ->delete('/profile', ['password' => 'password'])
+        ->assertForbidden();
+
+    $this->assertAuthenticatedAs($admin);
+    expect($admin->fresh())->not->toBeNull();
+});
+
+test('a buyer still sees the delete-account section', function () {
+    $this->actingAs(User::factory()->create())->get('/profile')->assertSee('Hapus Akun');
+});

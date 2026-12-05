@@ -10,8 +10,10 @@
             @include('profile.partials.update-password-form')
         </x-card>
 
-        <x-card>
-            @include('profile.partials.delete-user-form')
-        </x-card>
+        @unless (auth()->user()->isAdmin())
+            <x-card>
+                @include('profile.partials.delete-user-form')
+            </x-card>
+        @endunless
     </div>
 </x-app-layout>
