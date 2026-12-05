@@ -28,7 +28,28 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended($request->user()->homeUrl());
+        $user = $request->user();
+
+        // Pull (not read) the intended URL so it never leaks into a later login.
+        $intended = $request->session()->pull('url.intended');
+
+        if (is_string($intended) && ! $this->isOtherRoleArea($intended, $user->isAdmin())) {
+            return redirect()->to($intended);
+        }
+
+        return redirect($user->homeUrl());
+    }
+
+    /**
+     * Whether the URL is under the other role's area (/pembeli for an admin,
+     * /admin for a buyer), where the user would only get a 403.
+     */
+    private function isOtherRoleArea(string $url, bool $isAdmin): bool
+    {
+        $path = '/'.ltrim((string) parse_url($url, PHP_URL_PATH), '/');
+        $area = $isAdmin ? '/pembeli' : '/admin';
+
+        return $path === $area || str_starts_with($path, $area.'/');
     }
 
     /**

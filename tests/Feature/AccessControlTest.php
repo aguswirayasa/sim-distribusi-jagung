@@ -131,3 +131,48 @@ describe('AdminSeeder', function () {
             ->assertRedirect(route('admin.dashboard', absolute: false));
     });
 });
+
+describe('intended URL after login', function () {
+    it('sends a buyer who first opened an admin page to the buyer dashboard', function () {
+        $buyer = User::factory()->create();
+
+        $this->get('/admin/dashboard')->assertRedirect(route('login'));
+
+        $this->post('/login', ['email' => $buyer->email, 'password' => 'password'])
+            ->assertRedirect(route('buyer.dashboard', absolute: false));
+
+        expect(session()->has('url.intended'))->toBeFalse();
+    });
+
+    it('sends an admin whose intended URL is a buyer page to the admin dashboard', function () {
+        $admin = User::factory()->admin()->create();
+
+        $this->withSession(['url.intended' => url('/pembeli/pesanan/5')])
+            ->post('/login', ['email' => $admin->email, 'password' => 'password'])
+            ->assertRedirect(route('admin.dashboard', absolute: false));
+    });
+
+    it('still follows an intended admin page for an admin', function () {
+        $admin = User::factory()->admin()->create();
+
+        $this->withSession(['url.intended' => url('/admin/kendaraan')])
+            ->post('/login', ['email' => $admin->email, 'password' => 'password'])
+            ->assertRedirect(url('/admin/kendaraan'));
+    });
+
+    it('still follows an intended buyer page for a buyer', function () {
+        $buyer = User::factory()->create();
+
+        $this->withSession(['url.intended' => url('/pembeli/pesanan')])
+            ->post('/login', ['email' => $buyer->email, 'password' => 'password'])
+            ->assertRedirect(url('/pembeli/pesanan'));
+    });
+
+    it('does not treat a path that only starts with the same letters as the other area', function () {
+        $buyer = User::factory()->create();
+
+        $this->withSession(['url.intended' => url('/administrasi')])
+            ->post('/login', ['email' => $buyer->email, 'password' => 'password'])
+            ->assertRedirect(url('/administrasi'));
+    });
+});
