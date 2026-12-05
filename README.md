@@ -20,6 +20,8 @@ PHP 8.3+ · Laravel 13 · MySQL 8 · Blade + Tailwind CSS 4 + Alpine.js · Breez
 
 | File | Contents |
 |---|---|
+| [`CLAUDE.md`](CLAUDE.md) | Rules for Claude/agents working in this repo: how to pick up a task, conventions, tests, checks |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Milestones M0–M7 split into agent-sized tasks with dependencies, owned files and acceptance criteria |
 | [`docs/PLAN.md`](docs/PLAN.md) | Proposal analysis, users, feature list (MoSCoW), business rules, order state machine, ERD, DFD outline, pages, libraries, app structure, schedule, Black Box test cases, deployment, open questions |
 | [`docs/DESIGN.md`](docs/DESIGN.md) | Design system (Cornlight palette): colours, status chips, type, layout, components |
 | [`docs/design-tokens.css`](docs/design-tokens.css) | Tailwind v4 theme, ready to paste into `resources/css/app.css` |
@@ -40,4 +42,4 @@ composer run dev
 
 ## Status
 
-Plan and design are done. Implementation follows the schedule in `docs/PLAN.md` §10.
+Plan and design are done. Implementation follows `docs/ROADMAP.md`.

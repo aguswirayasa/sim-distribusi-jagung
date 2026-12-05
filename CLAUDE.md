@@ -1,0 +1,52 @@
+# CLAUDE.md: SIM Distribusi Jagung (UD Prasetya)
+
+Read this file first, then `docs/ROADMAP.md` (what to build, task by task), `docs/PLAN.md` (why and the business rules) and `docs/DESIGN.md` (how it looks).
+
+## 1. Picking up work
+
+1. Choose a task in `docs/ROADMAP.md` with status `todo` **whose dependencies are all `done`**. Prefer the lowest milestone.
+2. Claim it. If GitHub issues exist, assign yourself or comment "claimed" on the task's issue. Otherwise set its status to `in-progress` in the roadmap's status table in your first commit.
+3. Branch: `agent/<task-id>-<slug>`, for example `agent/T2.2-kendaraan`.
+4. Change **only the files the task lists under "Owns"**, plus new files inside the folders it names. A task may *read* any file.
+5. If you need to change a **shared contract**, stop and record it in the task's issue or PR description instead of changing it quietly. Shared contracts are: a migration that has already been merged, an enum, a Blade component in `resources/views/components`, a service's public method, `routes/web.php`, and the layout or nav config.
+6. Finish with every check in §5 green. Open a PR titled `T2.2: Kendaraan CRUD`, and in it list the acceptance criteria with a ✅ next to each one.
+7. Do not start the next task on the same branch.
+
+## 2. Stack (fixed, do not swap)
+
+PHP 8.3+ · Laravel 13 · MySQL 8 (SQLite in-memory for tests) · Blade + Tailwind CSS 4 + Alpine.js · Breeze (Blade) · Pest. Packages are listed in `docs/PLAN.md` §8.2; add others only if a task says so.
+
+**Never build** (out of scope by the proposal): farmer accounts, live chat, payment gateway, GPS/maps, automatic pricing, route optimisation, Livewire/Inertia/React/Vue.
+
+## 3. Conventions
+
+| Topic | Rule |
+|---|---|
+| Language | Code, identifiers, comments and commits in **English**. Everything the user sees (labels, messages, validation) in **Indonesian**. |
+| Routes | Admin routes go in `routes/admin/<feature>.php` (prefix `/admin`, name `admin.`, middleware `auth, role:admin`). Buyer routes go in `routes/buyer/<feature>.php` (prefix `/pembeli`, name `buyer.`, middleware `auth, role:pembeli`). `routes/web.php` loads these folders automatically, so **do not edit `web.php`**. |
+| Navigation | `config/navigation.php` already lists every planned menu item. An item appears once its route name exists (`Route::has`). Do not edit it unless your task says so. |
+| Controllers | Keep them thin: validate with a Form Request, call a service, redirect with a flash message. |
+| Business rules | Live **only** in `app/Services/*` (`StockService`, `OrderWorkflow`, `ShipmentService`, `PaymentService`, `ReportService`). Each state change happens inside `DB::transaction`. Use `lockForUpdate()` wherever stock is checked. |
+| Statuses | PHP backed enums in `app/Enums`, each with `label()` (Indonesian) and `chip()` (CSS class from DESIGN.md §2). Never compare against raw strings in views. |
+| Authorisation | Use Policies. A buyer only ever sees their own customer's data, so scope every buyer query by `auth()->user()->customer`. |
+| Units | Weight is `decimal(12,2)` in **kg**. Money is `decimal(15,2)` in **rupiah**. Format with the `kg()` / `rupiah()` helpers from T0.2. |
+| Derived values | Available stock, payment status and remaining balance are **computed, never stored**. |
+| UI | Use the Blade components (`<x-button>`, `<x-card>`, `<x-chip>`, …) and the tokens in `resources/css/app.css`. Do not use raw hex colours or new colour names. Allow at most one primary (lime) button per view. |
+| Demo data | Seeders mark rows `DATA DEMO` and use made-up names, phone numbers and plates. |
+| Secrets | Passwords come from `.env` (`SEED_ADMIN_PASSWORD`); never commit them. |
+
+## 4. Tests
+
+- Every service method that changes state gets a Pest test covering its success path **and** each rule that should refuse it.
+- Every new page gets a feature test showing that a guest is redirected to login, that the wrong role gets 403, and that the right role gets 200.
+- Name the black-box ID in the test when the case is listed in PLAN §11 (`it('BB-14 rejects qty above vehicle capacity')`).
+
+## 5. Checks before a PR
+
+```bash
+composer test            # php artisan test (Pest)
+vendor/bin/pint --test
+npm run build
+```
+
+For a UI task, also attach a screenshot at 1440 px and at 390 px wide. There must be no horizontal scroll at 390 px.
