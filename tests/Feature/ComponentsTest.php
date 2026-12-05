@@ -30,12 +30,19 @@ it('renders every component in the gallery view', function () {
 it('shows only menu items whose route exists', function () {
     $this->actingAs($admin = User::factory()->admin()->create());
 
-    expect(collect(Sidebar::itemsFor($admin))->pluck('label')->all())->toBe(['Dasbor']);
+    $labels = fn () => collect(Sidebar::itemsFor($admin))->pluck('label')->all();
+    $expected = fn () => collect(config('navigation.admin'))->filter(fn ($item) => Route::has($item['route']))->pluck('label')->all();
 
-    Route::middleware('web')->get('/admin/kendaraan', fn () => 'ok')->name('admin.vehicles.index');
+    // Laporan (admin.reports.index) arrives in M5; until then it is hidden.
+    expect(Route::has('admin.reports.index'))->toBeFalse()
+        ->and($labels())->toBe($expected())
+        ->and($labels())->toContain('Dasbor')
+        ->and($labels())->not->toContain('Laporan');
+
+    Route::middleware('web')->get('/admin/laporan', fn () => 'ok')->name('admin.reports.index');
     Route::getRoutes()->refreshNameLookups();
 
-    expect(collect(Sidebar::itemsFor($admin))->pluck('label')->all())->toBe(['Dasbor', 'Kendaraan']);
+    expect($labels())->toContain('Laporan')->and($labels())->toBe($expected());
 });
 
 it('gives each role its own menu and marks the current page active', function () {

@@ -1,11 +1,9 @@
+{{-- Account fields for everyone; buyers also edit their customer profile (B-01). --}}
 <section>
     <header>
-        <h2 class="text-lg font-bold text-ink">
-            {{ __('Profile Information') }}
-        </h2>
-
-        <p class="mt-1 text-sm text-ink-muted">
-            {{ __("Update your account's profile information and email address.") }}
+        <h2 class="text-lg font-bold text-ink">{{ $user->isBuyer() ? 'Data akun dan usaha' : 'Data akun' }}</h2>
+        <p class="mt-1 text-ink-muted">
+            {{ $user->isBuyer() ? 'Nama, email, kontak, dan alamat pengiriman bawaan Anda.' : 'Nama dan email untuk masuk.' }}
         </p>
     </header>
 
@@ -13,42 +11,47 @@
         @csrf
     </form>
 
-    <form method="post" action="{{ route('profile.update') }}" class="mt-6 space-y-6">
+    <form method="post" action="{{ route('profile.update') }}" class="mt-6 space-y-5">
         @csrf
         @method('patch')
 
-        <div>
-            <x-input-label for="name" :value="__('Name')" />
-            <x-text-input id="name" name="name" type="text" class="mt-1 block w-full" :value="old('name', $user->name)" required autofocus autocomplete="name" />
-            <x-input-error class="mt-2" :messages="$errors->get('name')" />
-        </div>
+        @if ($user->isBuyer() && ! $customer)
+            <x-flash type="warning" message="Lengkapi data usaha dan alamat Anda agar bisa membuat pesanan." />
+        @endif
+
+        <x-input name="name" label="Nama lengkap" :value="$user->name" required autofocus autocomplete="name" />
 
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" name="email" type="email" class="mt-1 block w-full" :value="old('email', $user->email)" required autocomplete="username" />
-            <x-input-error class="mt-2" :messages="$errors->get('email')" />
+            <x-input name="email" label="Email" type="email" :value="$user->email" required autocomplete="username" />
 
             @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
-                <div>
-                    <p class="text-sm mt-2 text-ink">
-                        {{ __('Your email address is unverified.') }}
+                <p class="mt-2 text-ink">
+                    {{ __('Your email address is unverified.') }}
+                    <button form="send-verification" class="text-primary underline">{{ __('Click here to re-send the verification email.') }}</button>
+                </p>
 
-                        <button form="send-verification" class="underline text-sm text-ink-muted hover:text-ink rounded-md focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-focus">
-                            {{ __('Click here to re-send the verification email.') }}
-                        </button>
-                    </p>
-
-                    @if (session('status') === 'verification-link-sent')
-                        <p class="mt-2 font-bold text-sm text-primary">
-                            {{ __('A new verification link has been sent to your email address.') }}
-                        </p>
-                    @endif
-                </div>
+                @if (session('status') === 'verification-link-sent')
+                    <p class="mt-2 font-bold text-primary">{{ __('A new verification link has been sent to your email address.') }}</p>
+                @endif
             @endif
         </div>
 
+        @if ($user->isBuyer())
+            <x-input name="phone" label="Nomor telepon / WhatsApp" type="tel" inputmode="tel" :value="$customer?->phone" required autocomplete="tel" />
+            <x-input name="business_name" label="Nama usaha" :value="$customer?->business_name" autocomplete="organization" help="Opsional." />
+            <x-select
+                name="regency"
+                label="Kabupaten"
+                :options="array_combine($regencyOptions = array_values(array_unique(array_filter([...$regencies, $customer?->regency]))), $regencyOptions)"
+                :value="$customer?->regency"
+                placeholder="Pilih kabupaten"
+                required
+            />
+            <x-textarea name="address" label="Alamat lengkap" :value="$customer?->address" rows="3" required autocomplete="street-address" />
+        @endif
+
         <div class="flex items-center gap-4">
-            <x-primary-button>{{ __('Save') }}</x-primary-button>
+            <x-button variant="primary">Simpan</x-button>
 
             @if (session('status') === 'profile-updated')
                 <p
@@ -56,8 +59,8 @@
                     x-show="show"
                     x-transition
                     x-init="setTimeout(() => show = false, 2000)"
-                    class="text-sm text-ink-muted"
-                >{{ __('Saved.') }}</p>
+                    class="text-ink-muted"
+                >Tersimpan.</p>
             @endif
         </div>
     </form>
