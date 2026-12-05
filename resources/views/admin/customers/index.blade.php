@@ -25,10 +25,12 @@
                 @foreach ($customers as $customer)
                     <tr>
                         <td>
-                            <a href="{{ route('admin.customers.show', $customer) }}" class="font-bold text-primary hover:underline">{{ $customer->name }}</a>
-                            @if ($customer->business_name)
-                                <span class="block text-[13px] text-ink-muted max-md:inline max-md:before:content-['·_']">{{ $customer->business_name }}</span>
-                            @endif
+                            <div class="min-w-0 max-md:text-right">
+                                <a href="{{ route('admin.customers.show', $customer) }}" class="font-bold text-primary hover:underline">{{ $customer->name }}</a>
+                                @if ($customer->business_name)
+                                    <span class="block text-[13px] text-ink-muted">{{ $customer->business_name }}</span>
+                                @endif
+                            </div>
                         </td>
                         <td>{{ $customer->phone }}</td>
                         <td>{{ $customer->regency }}</td>
@@ -47,9 +49,9 @@
                 @endforeach
             </x-data-table>
 
-            <div class="border-t border-line px-6 py-4">
-                {{ $customers->links() }}
-            </div>
+            @if ($customers->hasPages())
+                <div class="border-t border-line px-6 py-4">{{ $customers->links() }}</div>
+            @endif
         @endif
     </x-card>
 </x-app-layout>
