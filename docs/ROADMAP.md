@@ -8,8 +8,8 @@ How to work a task is in [`CLAUDE.md`](../CLAUDE.md). The feature IDs (A-xx, B-x
 
 | Milestone | Tag | Target | Tasks |
 |---|---|---|---|
-| M0 Foundation | `v0.1.0` | Sat 5 – Sun 6 Dec | T0.1 `review` · T0.2 `review` · T0.3 `review` · T0.4 `review` · T0.5 `review` |
-| M1 Domain model | — | Mon 7 Dec | T1.1 `review` · T1.2 `review` · T1.3 `review` · T1.4 `review` |
+| M0 Foundation | `v0.1.0` | Sat 5 – Sun 6 Dec | T0.1 `done` · T0.2 `done` · T0.3 `done` · T0.4 `done` · T0.5 `done` |
+| M1 Domain model | — | Mon 7 Dec | T1.1 `done` · T1.2 `done` · T1.3 `done` · T1.4 `done` |
 | M2 Master data & stock | `v0.2.0` | Tue 8 – Wed 9 Dec | T2.1 `todo` · T2.2 `todo` · T2.3 `todo` · T2.4 `todo` · T2.5 `todo` · T2.6 `todo` |
 | M3 Orders & price offers | `v0.3.0` | Thu 10 – Sat 12 Dec | T3.1 `todo` · T3.2 `todo` · T3.3 `todo` · T3.4 `todo` · T3.5 `todo` · T3.6 `todo` |
 | M4 Shipments & payments | `v0.4.0` | Mon 14 – Wed 16 Dec | T4.1 `todo` · T4.2 `todo` · T4.3 `todo` · T4.4 `todo` · T4.5 `todo` · T4.6 `todo` |
@@ -150,6 +150,7 @@ All tasks depend on **T0.4 + T1.2** in addition to anything listed. Lanes A–F 
   - Admin can list (search, paging), create, edit and view customers, and delete only those with no orders. The detail page shows the customer's orders and balance; the balance stays a placeholder until T4.5.
   - Registration also collects phone, business name, regency and address, and creates a `customers` row linked to the user.
   - The buyer edits the same fields on the profile page.
+- **Review note (PR #1, #2):** `customers.user_id` and `orders.created_by` are `restrictOnDelete`, so a buyer deleting their account on `/profile` would hit a foreign-key error once registration creates a customer row. Block the delete with a clear Indonesian message when the customer has orders; otherwise delete the customer row and the user in one transaction. Test both cases. (Admins already cannot delete their account, since M0.)
 - **Acceptance:** BB-04, BB-05; the delete guard; a buyer cannot reach `/admin/pelanggan`.
 
 ### T2.2 Vehicles (A-06)
@@ -187,6 +188,7 @@ All tasks depend on **T0.4 + T1.2** in addition to anything listed. Lanes A–F 
 ### T3.1 OrderWorkflow service
 - **Depends on:** T1.3 · **Lane:** A (do this first; the others build on it) · **Owns:** `app/Services/OrderWorkflow.php`, `app/Events/*` for orders, `tests/Feature/OrderWorkflowTest.php`
 - **Do:** implement `submit`, `sendOffer` (supersedes any open offer, R2), `accept` (R3: transaction + lock + re-check stock; saves `agreed_price_per_kg`, `total_amount`, `approved_at`), `reject(reason)`, `cancelByBuyer` (before acceptance only), `cancelByAdmin` (before dispatch; frees the allocation) and `expireOffers()`. Fire domain events for T3.5.
+- **Review note (PR #2):** `HasCode` can collide on the first order code of a month when two orders are submitted at the same moment (there is no row to lock yet). `submit()` should retry once when it hits a unique violation on `orders.code`.
 - **Acceptance:** BB-07, BB-08, BB-09, BB-10, BB-11; every forbidden transition throws a domain exception, which is shown to the user as a flash message.
 
 ### T3.2 Buyer orders (B-03, B-04, B-09)
@@ -242,6 +244,7 @@ All tasks depend on **T0.4 + T1.2** in addition to anything listed. Lanes A–F 
   - Schedule form, opened from the order detail page. Its selects list only vehicles and drivers that are available, and show each vehicle's capacity.
   - List with tabs by status and date.
   - Detail page with the timeline and a "next status" button behind a confirm modal.
+- **Review note (PR #2):** a cancelled shipment keeps `status = dijadwalkan` and has `cancelled_at` set. Start every list and count from `Shipment::active()`; show cancelled shipments only on the order's history.
 - **Acceptance:** the UI flow from scheduling to *Selesai* passes on a 390 px screenshot.
 
 ### T4.3 Buyer delivery tracking (B-06)
@@ -280,6 +283,7 @@ All tasks depend on **T0.4 + T1.2** in addition to anything listed. Lanes A–F 
   - kg distributed (total, by month, by regency, by customer, by vehicle)
   - delivery status counts
   - payments received and the outstanding balance
+- **Review note (PR #2):** exclude cancelled shipments (`cancelled_at` not null) from every delivery count and every kg total; use `Shipment::active()`.
 - **Acceptance:** BB-21; the totals equal the sum of the detail rows in the test fixtures.
 
 ### T5.2 Report page and PDF (A-10)
@@ -295,6 +299,7 @@ All tasks depend on **T0.4 + T1.2** in addition to anything listed. Lanes A–F 
 ### T5.4 Admin dashboard (A-01)
 - **Depends on:** T5.1 · **Lane:** B · **Owns:** `Admin/DashboardController`, `resources/views/admin/dashboard.blade.php`, `npm i chart.js`, `resources/js/charts.js`
 - **Do:** match the layout in `docs/preview/index.html`: available stock as the focal figure, "Perlu tindakan" counts linking to filtered lists, total outstanding, a Chart.js bar chart of kg per month (the last 6 months), and the latest orders.
+- **Review note (PR #2):** the "deliveries today" count and any shipment list on the dashboard must ignore cancelled shipments (`Shipment::active()`).
 - **Acceptance:** with empty data it shows empty states, not broken charts; the 390 px screenshot passes.
 
 ### T5.5 Buyer dashboard
