@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\Role;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -18,6 +19,16 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /**
+     * `role` is deliberately not fillable: a sign-up form must never be able
+     * to make itself admin. Set it with forceFill() or the factory state.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'role' => 'pembeli',
+    ];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -27,6 +38,23 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'role' => Role::class,
         ];
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === Role::Admin;
+    }
+
+    public function isBuyer(): bool
+    {
+        return $this->role === Role::Pembeli;
+    }
+
+    /** URL of this user's dashboard (admin or buyer). */
+    public function homeUrl(): string
+    {
+        return route($this->role->homeRoute(), absolute: false);
     }
 }
