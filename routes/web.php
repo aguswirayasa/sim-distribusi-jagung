@@ -48,4 +48,9 @@ Route::middleware(['auth', 'role:pembeli'])->prefix('pembeli')->name('buyer.')->
     }
 });
 
+// Developer-only pages (component gallery at /_components). Never loaded outside APP_ENV=local.
+if (app()->environment('local')) {
+    require __DIR__.'/dev.php';
+}
+
 require __DIR__.'/auth.php';

@@ -10,6 +10,9 @@
 @source "../../storage/framework/views/*.php";
 @source "../**/*.blade.php";
 @source "../**/*.js";
+/* Chip classes come from enums (chip()) and icon/menu config, so scan PHP too. */
+@source "../../app/**/*.php";
+@source "../../config/navigation.php";
 
 @theme {
   --font-sans: "DM Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;

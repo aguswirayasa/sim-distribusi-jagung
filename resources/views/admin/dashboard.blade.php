@@ -1,11 +1,9 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="text-2xl font-bold">Dasbor</h2>
-    </x-slot>
+<x-app-layout title="Dasbor">
+    <x-page-head title="Dasbor" help="Ringkasan stok, pesanan, dan pengiriman akan tampil di sini." />
 
-    <div class="py-8">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div class="card">Selamat datang, {{ auth()->user()->name }}. Ringkasan stok dan pesanan akan tampil di sini.</div>
-        </div>
-    </div>
+    <x-card>
+        <x-empty-state icon="layout-dashboard" title="Selamat datang, {{ auth()->user()->name }}">
+            Dasbor ini masih kosong. Menu lain muncul di samping saat fiturnya siap.
+        </x-empty-state>
+    </x-card>
 </x-app-layout>
