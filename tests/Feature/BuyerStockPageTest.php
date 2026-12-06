@@ -66,9 +66,10 @@ it('says when stock is sold out', function () {
     expect(StockMovement::count())->toBe(0);
 });
 
-it('hides the Buat pesanan button until the order form exists (T3.2)', function () {
+it('links to the order form now that it exists (T3.2)', function () {
     $this->actingAs(User::factory()->create())
         ->get(route('buyer.stock.index'))
-        ->assertDontSee('Buat pesanan')
-        ->assertSee('Pemesanan online segera tersedia');
+        ->assertSee('Buat pesanan')
+        ->assertSee(route('buyer.orders.create'))
+        ->assertDontSee('Pemesanan online segera tersedia');
 });
