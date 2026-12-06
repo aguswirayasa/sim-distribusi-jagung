@@ -18,16 +18,19 @@
             {{-- Mobile top bar --}}
             <header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-line bg-surface px-4 md:hidden">
                 <x-brand :href="auth()->user()?->homeUrl()" :subtitle="false" />
-                <button
-                    type="button"
-                    class="btn-ghost -mr-2"
-                    x-on:click="navOpen = true"
-                    x-bind:aria-expanded="navOpen"
-                    aria-controls="app-sidebar"
-                    aria-label="Buka menu"
-                >
-                    <x-lucide-menu class="size-5" aria-hidden="true" />
-                </button>
+                <div class="-mr-2 flex items-center gap-1">
+                    <x-notification-bell />
+                    <button
+                        type="button"
+                        class="btn-ghost"
+                        x-on:click="navOpen = true"
+                        x-bind:aria-expanded="navOpen"
+                        aria-controls="app-sidebar"
+                        aria-label="Buka menu"
+                    >
+                        <x-lucide-menu class="size-5" aria-hidden="true" />
+                    </button>
+                </div>
             </header>
 
             {{-- Drawer backdrop (mobile only) --}}

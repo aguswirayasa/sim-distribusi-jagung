@@ -34,6 +34,13 @@
         <p class="mt-3 text-ink-muted">Tombol utama (lime) hanya satu per halaman: lihat bagian atas.</p>
     </x-card>
 
+    <x-card title="Notifikasi">
+        <div class="flex flex-wrap items-center gap-3">
+            <x-notification-bell />
+            <p class="text-ink-muted">Lonceng notifikasi: jumlah yang belum dibaca tampil di sudut ikon. Di ponsel ada di bilah atas, di desktop di samping logo.</p>
+        </div>
+    </x-card>
+
     <x-card title="Status">
         <div class="flex flex-wrap gap-2">
             <x-chip chip="neutral">Menunggu penawaran</x-chip>
