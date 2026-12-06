@@ -69,8 +69,8 @@ it('seeds demo data with orders in every status', function () {
     $this->seed(DatabaseSeeder::class);
 
     expect(Customer::count())->toBe(6)
-        ->and(Vehicle::count())->toBe(2)
-        ->and(Driver::count())->toBe(2)
+        ->and(Vehicle::count())->toBe(3)
+        ->and(Driver::count())->toBe(3)
         ->and(Order::pluck('status')->unique()->values()->all())->toEqualCanonicalizing(OrderStatus::cases())
         ->and(PriceOffer::pluck('status')->unique()->values()->all())
         ->toEqualCanonicalizing([OfferStatus::Pending, OfferStatus::Accepted, OfferStatus::Rejected, OfferStatus::Expired])

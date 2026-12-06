@@ -96,6 +96,8 @@
                 </x-card>
             @endif
 
+            @includeIf('admin.shipments.partials.order-shipments', ['order' => $order])
+
             <x-card title="Riwayat penawaran" :padding="false">
                 @if ($order->offers->isEmpty())
                     <x-empty-state icon="hand-coins" title="Belum ada penawaran">Penawaran yang dikirim akan tercatat di sini.</x-empty-state>
