@@ -39,12 +39,14 @@
             Jumlah tercatat saat pengiriman ditandai berangkat.
         </x-empty-state>
     @else
-        <x-data-table :headers="['Berangkat', 'Pengiriman', 'Pesanan', 'Pelanggan', 'Tujuan', 'Kendaraan', 'Pengemudi', ['label' => 'Jumlah', 'align' => 'right']]">
+        <x-data-table :headers="['Berangkat', 'Pengiriman', 'Pelanggan', 'Tujuan', 'Kendaraan', 'Pengemudi', ['label' => 'Jumlah', 'align' => 'right']]">
             @foreach ($dist['rows'] as $row)
                 <tr>
                     <td class="whitespace-nowrap">{{ tanggal($row['date']) }}</td>
-                    <td class="font-bold whitespace-nowrap">{{ $row['shipment_code'] }}</td>
-                    <td class="whitespace-nowrap">{{ $row['order_code'] }}</td>
+                    <td class="whitespace-nowrap">
+                        <span class="font-bold">{{ $row['shipment_code'] }}</span>
+                        <span class="block text-[13px] text-ink-muted">{{ $row['order_code'] }}</span>
+                    </td>
                     <td>{{ $row['customer'] }}</td>
                     <td>{{ $row['regency'] }}</td>
                     <td class="whitespace-nowrap">{{ $row['vehicle'] }}</td>
@@ -53,7 +55,7 @@
                 </tr>
             @endforeach
             <tr class="font-bold">
-                <td colspan="7">Total</td>
+                <td colspan="6" class="max-md:hidden!">Total</td>
                 <td class="text-right whitespace-nowrap" data-label="Total">{{ kg($dist['totals']['qty_kg']) }}</td>
             </tr>
         </x-data-table>

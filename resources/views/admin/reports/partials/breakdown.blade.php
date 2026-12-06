@@ -15,7 +15,7 @@
                 </tr>
             @endforeach
             <tr class="font-bold">
-                <td>Total</td>
+                <td data-label="Total"><span class="max-md:hidden">Total</span></td>
                 <td class="text-right">{{ $total['count'] }}</td>
                 <td class="text-right whitespace-nowrap">{{ kg($total['qty_kg']) }}</td>
             </tr>

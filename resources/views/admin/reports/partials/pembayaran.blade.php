@@ -20,7 +20,7 @@
                 </tr>
             @endforeach
             <tr class="font-bold">
-                <td>Total</td>
+                <td data-label="Total"><span class="max-md:hidden">Total</span></td>
                 <td class="text-right">{{ $pay['totals']['count'] }}</td>
                 <td class="text-right whitespace-nowrap">{{ rupiah($pay['totals']['amount']) }}</td>
             </tr>
@@ -66,7 +66,7 @@
                 </tr>
             @endforeach
             <tr class="font-bold">
-                <td colspan="5">Total sisa tagihan</td>
+                <td colspan="5" class="max-md:hidden!">Total sisa tagihan</td>
                 <td class="text-right whitespace-nowrap" data-label="Total sisa tagihan">{{ rupiah($pay['outstanding']) }}</td>
             </tr>
         </x-data-table>

@@ -18,7 +18,7 @@
             </tr>
         @endforeach
         <tr class="font-bold">
-            <td>Total</td>
+            <td data-label="Total"><span class="max-md:hidden">Total</span></td>
             <td class="text-right">{{ $orders['totals']['count'] }}</td>
             <td class="text-right whitespace-nowrap">{{ kg($orders['totals']['qty_kg']) }}</td>
             <td class="text-right whitespace-nowrap">{{ rupiah($orders['totals']['value']) }}</td>
