@@ -1,5 +1,7 @@
 <?php
 
+use App\Support\Navigation\OrdersAwaitingOffer;
+
 /*
 |--------------------------------------------------------------------------
 | Sidebar navigation (shared contract)
@@ -24,7 +26,7 @@ return [
 
     'admin' => [
         ['label' => 'Dasbor', 'route' => 'admin.dashboard', 'icon' => 'layout-dashboard', 'active' => 'admin.dashboard'],
-        ['label' => 'Pesanan', 'route' => 'admin.orders.index', 'icon' => 'clipboard-list', 'active' => 'admin.orders.*'],
+        ['label' => 'Pesanan', 'route' => 'admin.orders.index', 'icon' => 'clipboard-list', 'active' => 'admin.orders.*', 'badge' => OrdersAwaitingOffer::class],
         ['label' => 'Persediaan', 'route' => 'admin.stock.index', 'icon' => 'warehouse', 'active' => 'admin.stock.*'],
         ['label' => 'Pengiriman', 'route' => 'admin.shipments.index', 'icon' => 'truck', 'active' => 'admin.shipments.*'],
         ['label' => 'Pembayaran', 'route' => 'admin.payments.index', 'icon' => 'wallet', 'active' => 'admin.payments.*'],
