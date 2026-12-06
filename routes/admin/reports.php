@@ -8,4 +8,5 @@ use Illuminate\Support\Facades\Route;
 Route::controller(ReportController::class)->prefix('laporan')->name('reports.')->group(function () {
     Route::get('/', 'index')->name('index');
     Route::get('/pdf', 'pdf')->name('pdf');
+    Route::get('/excel', 'excel')->name('excel');
 });

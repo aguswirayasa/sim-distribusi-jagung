@@ -11,6 +11,11 @@ use App\Services\StockService;
 use App\Support\Settings;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\View;
+use PhpOffice\PhpSpreadsheet\Cell\Cell;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 /**
  * One fixed fixture in December 2026 (WITA): two deliveries (one done, one
@@ -56,11 +61,11 @@ beforeEach(function () {
 describe('access', function () {
     it('redirects a guest to login', function (string $route) {
         $this->get(route($route))->assertRedirect(route('login'));
-    })->with(['admin.reports.index', 'admin.reports.pdf']);
+    })->with(['admin.reports.index', 'admin.reports.pdf', 'admin.reports.excel']);
 
     it('refuses a buyer', function (string $route) {
         $this->actingAs(Customer::factory()->withUser()->create()->user)->get(route($route))->assertForbidden();
-    })->with(['admin.reports.index', 'admin.reports.pdf']);
+    })->with(['admin.reports.index', 'admin.reports.pdf', 'admin.reports.excel']);
 
     it('shows the report to an admin, with the sidebar item', function () {
         $this->actingAs($this->admin)->get(route('admin.reports.index'))
@@ -127,7 +132,8 @@ describe('page', function () {
         $query = ['periode' => 'kustom', 'dari' => '2026-12-02', 'sampai' => '2026-12-09'];
 
         $this->actingAs($this->admin)->get(route('admin.reports.index', $query))
-            ->assertSee(e(route('admin.reports.pdf', $query)), false);
+            ->assertSee(e(route('admin.reports.pdf', $query)), false)
+            ->assertSee(e(route('admin.reports.excel', $query)), false);
     });
 });
 
@@ -168,6 +174,104 @@ describe('PDF', function () {
         $html = view('pdf.report', ['report' => $pdf, 'business' => Settings::businessProfile()])->render();
         foreach ([kg($screen['orders']['totals']['qty_kg']), kg($screen['distribution']['totals']['qty_kg']), rupiah($screen['distribution']['totals']['value']), rupiah($screen['payments']['totals']['amount']), rupiah($screen['payments']['outstanding']), 'DK 1001 AA', 'TRF-002', '1 Des 2026 – 31 Des 2026'] as $figure) {
             expect($html)->toContain($figure);
+        }
+    });
+});
+
+/** Download the Excel file for a query and load it. */
+function downloadReportXlsx(array $query = []): Spreadsheet
+{
+    $response = test()->get(route('admin.reports.excel', $query));
+    $response->assertOk();
+
+    return IOFactory::load($response->getFile()->getPathname());
+}
+
+/** The cell in column $col on the first row whose column A is $label. */
+function cellBesideLabel(Worksheet $sheet, string $label, string $col = 'B'): Cell
+{
+    foreach ($sheet->getRowIterator() as $row) {
+        $i = $row->getRowIndex();
+        if ($sheet->getCell("A{$i}")->getValue() === $label) {
+            return $sheet->getCell("{$col}{$i}");
+        }
+    }
+
+    throw new RuntimeException("No row labelled [{$label}] in sheet {$sheet->getTitle()}.");
+}
+
+describe('Excel', function () {
+    beforeEach(fn () => reportPageFixture($this->admin));
+
+    it('A-11 downloads an xlsx named after the period, one sheet per tab', function () {
+        $response = $this->actingAs($this->admin)->get(route('admin.reports.excel', ['periode' => 'kustom', 'dari' => '2026-12-01', 'sampai' => '2026-12-15']));
+
+        $response->assertOk()
+            ->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+            ->assertDownload('laporan-2026-12-01_2026-12-15.xlsx');
+
+        $book = IOFactory::load($response->getFile()->getPathname());
+
+        expect($book->getSheetNames())->toBe(['Pesanan', 'Distribusi', 'Pembayaran'])
+            ->and($book->getSheet(0)->getCell('B2')->getValue())->toBe('1 Des 2026 – 15 Des 2026 (15 hari, WITA)');
+    });
+
+    it('writes numbers as numeric cells with number formats, dates as dates, and codes as text', function () {
+        $this->actingAs($this->admin);
+        $book = downloadReportXlsx();
+        $dist = $book->getSheetByName('Distribusi');
+
+        $kg = cellBesideLabel($dist, 'Jagung terkirim (kg)');
+        expect($kg->getDataType())->toBe(DataType::TYPE_NUMERIC)
+            ->and($kg->getValue())->toEqual(11500.5)
+            ->and($kg->getStyle()->getNumberFormat()->getFormatCode())->toBe('#,##0.00')
+            ->and(cellBesideLabel($dist, 'Pengiriman berangkat')->getValue())->toBe(2);
+
+        // PhpSpreadsheet recycles Cell objects, so keep coordinates and re-read each cell.
+        $pay = $book->getSheetByName('Pembayaran');
+        $line = null;
+        foreach ($pay->getRowIterator() as $row) {
+            if ($pay->getCell('B'.$row->getRowIndex())->getValue() === 'ORD-'.now()->format('ym').'-0001') {
+                $line = $row->getRowIndex();
+                break;
+            }
+        }
+
+        expect($line)->not->toBeNull()
+            ->and($pay->getCell("A{$line}")->getDataType())->toBe(DataType::TYPE_NUMERIC)
+            ->and($pay->getCell("A{$line}")->getStyle()->getNumberFormat()->getFormatCode())->toBe('dd/mm/yyyy')
+            ->and($pay->getCell("A{$line}")->getFormattedValue())->toBe('05/12/2026')
+            ->and($pay->getCell("E{$line}")->getDataType())->toBe(DataType::TYPE_STRING)
+            ->and($pay->getCell("E{$line}")->getValue())->toBe('TRF-001')
+            ->and($pay->getCell("F{$line}")->getValue())->toEqual(10000000)
+            ->and($pay->getCell("F{$line}")->getStyle()->getNumberFormat()->getFormatCode())->toBe('#,##0.00');
+    });
+
+    it('BB-22 the Excel numbers match the screen', function () {
+        $this->actingAs($this->admin);
+        $screen = $this->get(route('admin.reports.index'))->viewData('report');
+        $book = downloadReportXlsx();
+
+        $expect = fn (string $sheet, string $label, string $figure) => expect((string) cellBesideLabel($book->getSheetByName($sheet), $label)->getValue())
+            ->toBe(rtrim(rtrim($figure, '0'), '.'), "{$sheet} / {$label}");
+
+        $expect('Pesanan', 'Pesanan masuk', (string) $screen['orders']['totals']['count']);
+        $expect('Pesanan', 'Jumlah dipesan (kg)', $screen['orders']['totals']['qty_kg']);
+        $expect('Pesanan', 'Nilai kesepakatan (Rp)', $screen['orders']['totals']['value']);
+        $expect('Distribusi', 'Jagung terkirim (kg)', $screen['distribution']['totals']['qty_kg']);
+        $expect('Distribusi', 'Pengiriman berangkat', (string) $screen['distribution']['totals']['count']);
+        $expect('Distribusi', 'Nilai penjualan (Rp)', $screen['distribution']['totals']['value']);
+        $expect('Pembayaran', 'Uang diterima (Rp)', $screen['payments']['totals']['amount']);
+        $expect('Pembayaran', 'Sisa tagihan saat ini (Rp)', $screen['payments']['outstanding']);
+
+        // Each status row of the Pesanan sheet equals the screen's row.
+        foreach ($screen['orders']['by_status'] as $row) {
+            expect(cellBesideLabel($book->getSheetByName('Pesanan'), $row['status']->label())->getValue())->toBe($row['count']);
+        }
+
+        // The Per kendaraan rows of the Distribusi sheet.
+        foreach ($screen['distribution']['by_vehicle'] as $row) {
+            expect((string) cellBesideLabel($book->getSheetByName('Distribusi'), $row['label'], 'C')->getValue())->toBe(rtrim(rtrim($row['qty_kg'], '0'), '.'));
         }
     });
 });

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exports\ReportExport;
 use App\Http\Controllers\Controller;
 use App\Services\ReportService;
 use App\Support\ReportPeriod;
@@ -9,6 +10,8 @@ use App\Support\Settings;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -49,6 +52,14 @@ class ReportController extends Controller
         ])
             ->setPaper('a4')
             ->download("laporan-{$report['period']->slug()}.pdf");
+    }
+
+    /** A-11: the whole report as .xlsx, one sheet per tab. */
+    public function excel(Request $request): BinaryFileResponse
+    {
+        $export = new ReportExport($this->reports->report(self::period($request)), Settings::businessProfile());
+
+        return Excel::download($export, $export->fileName());
     }
 
     /** The period from ?periode, ?dari, ?sampai; anything invalid becomes this month. */
