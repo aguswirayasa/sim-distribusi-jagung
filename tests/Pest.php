@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 /*
@@ -44,7 +45,15 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * Assert exactly $expected (and nobody else in $everyone) got $class.
+ * Use with Notification::fake(); shared by the notification tests of M3 and M4.
+ */
+function assertOnlyNotified(string $class, array $expected, array $everyone): void
 {
-    // ..
+    foreach ($everyone as $user) {
+        in_array($user, $expected, true)
+            ? Notification::assertSentTo($user, $class)
+            : Notification::assertNotSentTo($user, $class);
+    }
 }
