@@ -2,6 +2,12 @@
 
 use App\Models\User;
 
+/** Buyers also send their customer profile fields (T2.1). */
+function profileCustomerFields(): array
+{
+    return ['phone' => '081234567890', 'regency' => 'Bangli', 'address' => 'Jl. Contoh No. 1'];
+}
+
 test('profile page is displayed', function () {
     $user = User::factory()->create();
 
@@ -20,6 +26,7 @@ test('profile information can be updated', function () {
         ->patch('/profile', [
             'name' => 'Test User',
             'email' => 'test@example.com',
+            ...profileCustomerFields(),
         ]);
 
     $response
@@ -41,6 +48,7 @@ test('email verification status is unchanged when the email address is unchanged
         ->patch('/profile', [
             'name' => 'Test User',
             'email' => $user->email,
+            ...profileCustomerFields(),
         ]);
 
     $response

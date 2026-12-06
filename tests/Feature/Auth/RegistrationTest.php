@@ -12,6 +12,9 @@ test('new users can register', function () {
         'email' => 'test@example.com',
         'password' => 'password',
         'password_confirmation' => 'password',
+        'phone' => '081234567890',
+        'regency' => 'Bangli',
+        'address' => 'Jl. Contoh No. 1',
     ]);
 
     $this->assertAuthenticated();

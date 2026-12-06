@@ -71,6 +71,9 @@ it('gives a registered user the pembeli role, even if the form asks for admin', 
         'email' => 'pembeli@contoh.test',
         'password' => 'password',
         'password_confirmation' => 'password',
+        'phone' => '081234567890',
+        'regency' => 'Bangli',
+        'address' => 'Jl. Contoh No. 1',
         'role' => 'admin',
     ])->assertRedirect(route('buyer.dashboard', absolute: false));
 
