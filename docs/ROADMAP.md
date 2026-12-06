@@ -12,8 +12,8 @@ How to work a task is in [`CLAUDE.md`](../CLAUDE.md). The feature IDs (A-xx, B-x
 | M1 Domain model | — | Mon 7 Dec | T1.1 `done` · T1.2 `done` · T1.3 `done` · T1.4 `done` |
 | M2 Master data & stock | `v0.2.0` | Tue 8 – Wed 9 Dec | T2.1 `done` · T2.2 `done` · T2.3 `done` · T2.4 `done` · T2.5 `done` · T2.6 `done` |
 | M3 Orders & price offers | `v0.3.0` | Thu 10 – Sat 12 Dec | T3.1 `done` · T3.2 `done` · T3.3 `done` · T3.4 `done` · T3.5 `done` · T3.6 `done` |
-| M4 Shipments & payments | `v0.4.0` | Mon 14 – Wed 16 Dec | T4.1 `review` · T4.2 `review` · T4.3 `review` · T4.4 `review` · T4.5 `review` · T4.6 `review` |
-| M5 Reports & dashboards | `v0.5.0` | Thu 17 – Fri 18 Dec | T5.1 `todo` · T5.2 `todo` · T5.3 `todo` · T5.4 `todo` · T5.5 `todo` · T5.6 `todo` |
+| M4 Shipments & payments | `v0.4.0` | Mon 14 – Wed 16 Dec | T4.1 `done` · T4.2 `done` · T4.3 `done` · T4.4 `done` · T4.5 `done` · T4.6 `done` |
+| M5 Reports & dashboards | `v0.5.0` | Thu 17 – Fri 18 Dec | T5.0 `in-progress` · T5.1 `in-progress` · T5.2 `in-progress` · T5.3 `in-progress` · T5.4 `in-progress` · T5.5 `in-progress` · T5.6 `in-progress` |
 | M6 Hardening | `v1.0.0-rc.1` | Sat 19 – Sun 20 Dec | T6.1 `todo` · T6.2 `todo` · T6.3 `todo` · T6.4 `todo` · T6.5 `todo` |
 | M7 Testing & release | `v1.0.0` | 21 Dec – 14 Jan | T7.1 `todo` · T7.2 `todo` · T7.3 `todo` · H7.4 `human` · H7.5 `human` |
 
@@ -275,6 +275,17 @@ All tasks depend on **T0.4 + T1.2** in addition to anything listed. Lanes A–F 
 ---
 
 ## M5 Reports and dashboards (`v0.5.0`)
+
+### T5.0 MySQL CI job
+- **Depends on:** T0.5 · **Lane:** single (do it before T5.1) · **Owns:** `.github/workflows/ci.yml`, `CLAUDE.md` §5, `phpunit.xml` (only if needed), `tests/Feature/SettingsPageTest.php`
+- **Why:** production runs MySQL 8, but CI only ran SQLite. The PR #6 review found a test that passes on SQLite and fails on MySQL, and the M1 stock-lock test is skipped on SQLite, so it never ran in CI.
+- **Do:**
+  - Add a second job, `Pest on MySQL 8`, on the same triggers: a `mysql:8.0` service container with a health check, PHP 8.3 with `pdo_mysql` and `bcmath`, and `php artisan test` with `DB_CONNECTION=mysql`, host `127.0.0.1`, port 3306. The test database and user come from the service env. No Vite build.
+  - Job-level env vars override `phpunit.xml`, whose `<env>` entries are not `force`d. Check that the job really runs on MySQL, and that the MySQL-only lock test runs there instead of being skipped.
+  - Keep the SQLite job unchanged.
+  - Fix `SettingsPageTest` "saves every value…": MySQL JSON columns reorder object keys, so compare without depending on key order. Check that nothing in the app depends on that order either.
+  - `CLAUDE.md` §5: both jobs must pass; give the local command for the MySQL run.
+- **Acceptance:** both CI jobs are green; the lock test runs (not skipped) in the MySQL job.
 
 ### T5.1 ReportService
 - **Depends on:** T4.2, T4.6 · **Lane:** A · **Owns:** `app/Services/ReportService.php`, `tests/Feature/ReportServiceTest.php`
