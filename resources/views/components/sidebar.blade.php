@@ -11,9 +11,13 @@
 >
     <div class="flex items-center justify-between gap-2 px-5 pt-6">
         <x-brand :href="$user?->homeUrl()" />
-        <button type="button" class="btn-ghost -mr-2 md:hidden" x-on:click="navOpen = false" aria-label="Tutup menu">
-            <x-lucide-x class="size-5" aria-hidden="true" />
-        </button>
+        <div class="-mr-2 flex shrink-0 items-center">
+            {{-- Desktop only: on phones the bell sits in the top bar. --}}
+            <x-notification-bell class="max-md:hidden" />
+            <button type="button" class="btn-ghost md:hidden" x-on:click="navOpen = false" aria-label="Tutup menu">
+                <x-lucide-x class="size-5" aria-hidden="true" />
+            </button>
+        </div>
     </div>
 
     <nav class="mt-6 flex flex-1 flex-col gap-1.5 overflow-y-auto px-3 text-sm font-bold text-ink-muted" aria-label="Navigasi utama">
