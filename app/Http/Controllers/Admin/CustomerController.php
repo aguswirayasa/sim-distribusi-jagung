@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\CustomerRequest;
 use App\Models\Customer;
 use App\Services\CustomerService;
+use App\Services\PaymentService;
 use App\Support\Settings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -54,7 +55,7 @@ class CustomerController extends Controller
             ->with('success', "Pelanggan {$customer->name} ditambahkan.");
     }
 
-    public function show(Customer $customer): View
+    public function show(Customer $customer, PaymentService $payments): View
     {
         $customer->load('user');
 
@@ -66,6 +67,8 @@ class CustomerController extends Controller
             'customer' => $customer,
             'orders' => $orders,
             'canDelete' => $this->customers->canDelete($customer),
+            'balance' => $payments->outstandingTotal($customer),
+            'unpaidOrders' => PaymentService::receivables()->where('orders.customer_id', $customer->id)->count(),
         ]);
     }
 

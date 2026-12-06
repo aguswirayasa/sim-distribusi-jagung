@@ -52,7 +52,7 @@ it('B-02 never shows a price', function () {
     $response = $this->actingAs(User::factory()->create())->get(route('buyer.stock.index'));
 
     $response->assertOk();
-    expect($response->getContent())->not->toContain('Rp')
+    expect($response->getContent())->not->toContain('Rp ') // with the space: a random CSRF token may contain "Rp"
         ->and($response->getContent())->not->toContain('5.600')
         ->and($response->getContent())->not->toContain('harga/kg');
 });

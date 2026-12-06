@@ -97,6 +97,7 @@
             @endif
 
             @includeIf('admin.shipments.partials.order-shipments', ['order' => $order])
+            @includeIf('admin.payments.partials.order-payments', ['order' => $order])
 
             <x-card title="Riwayat penawaran" :padding="false">
                 @if ($order->offers->isEmpty())
