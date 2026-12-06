@@ -47,9 +47,21 @@ class SendOrderNotifications
         $this->send(self::admins(), new Notifications\OfferRejected($event->offer), $event->by);
     }
 
+    /**
+     * A buyer may retry an accept several times while stock is short. Each
+     * admin gets one "Stok kurang" per offer until they read it; a failure
+     * after that notifies them again.
+     */
     public function handleOfferAcceptBlocked(OfferAcceptBlocked $event): void
     {
-        $this->send(self::admins(), new Notifications\OfferAcceptBlocked($event->offer, $event->reason), $event->by);
+        $offerId = $event->offer->id;
+
+        $admins = self::admins()->reject(fn (User $admin) => $admin->unreadNotifications()
+            ->where('type', Notifications\OfferAcceptBlocked::class)
+            ->get()
+            ->contains(fn ($notification) => ($notification->data['offer_id'] ?? null) === $offerId));
+
+        $this->send($admins, new Notifications\OfferAcceptBlocked($event->offer, $event->reason), $event->by);
     }
 
     public function handleOrderCancelled(OrderCancelled $event): void

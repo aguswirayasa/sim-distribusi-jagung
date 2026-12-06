@@ -109,6 +109,38 @@ describe('who gets notified', function () {
         Notification::assertNotSentTo($this->admin, OfferAccepted::class);
     });
 
+    it('sends one "Stok kurang" per offer until it is read, then notifies again', function () {
+        $offer = $this->workflow->sendOffer(Order::factory()->for($this->customer)->create(['qty_kg' => '10000']), '5600', $this->admin);
+        $fail = fn () => expect(fn () => $this->workflow->accept($offer, $this->buyer))->toThrow(InsufficientStockException::class);
+        $blocked = fn (User $user) => $user->notifications()->where('type', OfferAcceptBlocked::class)->count();
+
+        $fail();
+        $fail();
+        $fail();
+
+        expect($blocked($this->admin))->toBe(1)
+            ->and($blocked($this->otherAdmin))->toBe(1)
+            ->and($blocked($this->buyer))->toBe(0)
+            ->and($this->admin->notifications()->where('type', OfferAcceptBlocked::class)->first()->data['offer_id'])->toBe($offer->id);
+
+        // One admin reads it; the next failure notifies that admin again, but not the other.
+        $this->admin->unreadNotifications()->update(['read_at' => now()]);
+        $fail();
+
+        expect($blocked($this->admin))->toBe(2)
+            ->and($blocked($this->otherAdmin))->toBe(1);
+    });
+
+    it('a "Stok kurang" for one offer does not hide one for another offer', function () {
+        $first = $this->workflow->sendOffer(Order::factory()->for($this->customer)->create(['qty_kg' => '10000']), '5600', $this->admin);
+        $second = $this->workflow->sendOffer(Order::factory()->for($this->customer)->create(['qty_kg' => '5000']), '5600', $this->admin);
+
+        expect(fn () => $this->workflow->accept($first, $this->buyer))->toThrow(InsufficientStockException::class);
+        expect(fn () => $this->workflow->accept($second, $this->buyer))->toThrow(InsufficientStockException::class);
+
+        expect($this->admin->notifications()->where('type', OfferAcceptBlocked::class)->count())->toBe(2);
+    });
+
     it('a buyer cancel notifies the admins; an admin cancel notifies the buyer', function () {
         Notification::fake();
         $first = Order::factory()->for($this->customer)->create();
