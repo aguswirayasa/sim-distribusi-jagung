@@ -50,3 +50,5 @@ npm run build
 ```
 
 For a UI task, also attach a screenshot at 1440 px and at 390 px wide. There must be no horizontal scroll at 390 px.
+
+In the screenshot pass, open each confirm modal you touched and click its confirm button; a feature test that posts to the route does not prove the button can be clicked.
