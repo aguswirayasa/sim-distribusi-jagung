@@ -7,7 +7,7 @@
 
     <x-card class="max-w-3xl">
         @if ($customer->user_id)
-            <x-flash type="info" message="Pelanggan ini punya akun pembeli. Pembeli juga dapat mengubah data ini dari halaman profilnya." class="mb-6" />
+            <x-flash type="info" message="Pelanggan ini punya akun pembeli. Pembeli juga dapat mengubah data ini dari halaman profilnya. Mengubah nama di sini juga mengubah nama akun pembeli." class="mb-6" />
         @endif
 
         <form method="POST" action="{{ route('admin.customers.update', $customer) }}" class="space-y-6">

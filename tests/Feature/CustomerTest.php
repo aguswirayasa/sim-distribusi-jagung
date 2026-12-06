@@ -269,6 +269,43 @@ describe('admin CRUD', function () {
         expect($customer->fresh()->name)->toBe('Nama Diubah');
     });
 
+    it('keeps an admin rename of a registered customer after the buyer saves their profile', function () {
+        $customer = Customer::factory()->withUser()->create(['name' => 'Nama Lama', 'regency' => 'Bangli']);
+        $user = $customer->user;
+
+        $this->get(route('admin.customers.edit', $customer))
+            ->assertSee('Pembeli juga dapat mengubah data ini dari halaman profilnya.');
+
+        $this->put(route('admin.customers.update', $customer), customerForm(['name' => 'Diubah Admin', 'regency' => 'Bangli']))
+            ->assertSessionHasNoErrors();
+
+        expect($customer->fresh()->name)->toBe('Diubah Admin')
+            ->and($user->fresh()->name)->toBe('Diubah Admin');
+
+        // The buyer saves the profile without touching the name (the form posts the current account name).
+        $user->refresh();
+        $this->actingAs($user)->patch('/profile', [
+            'name' => $user->name,
+            'email' => $user->email,
+            'phone' => '080099998888',
+            'regency' => 'Bangli',
+            'address' => 'Alamat baru',
+        ])->assertSessionHasNoErrors();
+
+        expect($customer->fresh()->name)->toBe('Diubah Admin')
+            ->and($user->fresh()->name)->toBe('Diubah Admin')
+            ->and($customer->fresh()->phone)->toBe('080099998888');
+    });
+
+    it('does not touch any account when renaming an admin-created customer', function () {
+        $customer = Customer::factory()->create();
+        $users = User::count();
+
+        $this->put(route('admin.customers.update', $customer), customerForm(['name' => 'Nama Baru']))->assertSessionHasNoErrors();
+
+        expect($customer->fresh()->user_id)->toBeNull()->and(User::count())->toBe($users);
+    });
+
     it('searches by name, business, phone or regency, and pages the list', function () {
         Customer::factory()->create(['name' => 'Ayu Cari', 'business_name' => null]);
         Customer::factory()->create(['name' => 'Budi Lain', 'business_name' => 'Kandang Mulia']);

@@ -102,6 +102,13 @@ class CustomerService
         return DB::transaction(function () use ($customer, $data) {
             $customer->update($data);
 
+            // A registered buyer's customer name follows their account name
+            // (updateProfile()), so an admin rename must change the account
+            // too, or the buyer's next profile save would undo it.
+            if ($customer->wasChanged('name') && $customer->user !== null) {
+                $customer->user->forceFill(['name' => $customer->name])->save();
+            }
+
             return $customer;
         });
     }
