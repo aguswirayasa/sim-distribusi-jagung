@@ -310,6 +310,7 @@ class ReportService
     public function adminDashboard(): array
     {
         $today = CarbonImmutable::instance(today());
+        $monthly = $this->monthlyDistribution(6);
         $week = [$today->startOfWeek(CarbonImmutable::MONDAY)->toDateString(), $today->endOfWeek(CarbonImmutable::SUNDAY)->toDateString()];
 
         return [
@@ -326,7 +327,8 @@ class ReportService
             'week' => $week,
             'outstanding' => $this->payments->outstandingTotal(),
             'receivable_count' => PaymentService::receivables()->count(),
-            'monthly' => $this->monthlyDistribution(6),
+            'monthly' => $monthly,
+            'monthly_total' => array_reduce($monthly, fn (string $sum, array $m) => bcadd($sum, $m['qty_kg'], self::SCALE), '0.00'),
             'latest_orders' => PaymentService::withPaid(Order::query())
                 ->with('customer:id,name,business_name')
                 ->latest('id')
