@@ -22,10 +22,10 @@
             @endif
         </x-slot:actions>
 
-        <dl class="grid grid-cols-3 gap-4 px-6 pb-4 tabular">
-            <div><dt class="text-[13px] text-ink-muted">Total</dt><dd class="font-bold">{{ rupiah($paymentSummary['total']) }}</dd></div>
-            <div><dt class="text-[13px] text-ink-muted">Dibayar</dt><dd class="font-bold text-primary">{{ rupiah($paymentSummary['paid']) }}</dd></div>
-            <div><dt class="text-[13px] text-ink-muted">Sisa</dt><dd @class(['font-bold', 'text-warning' => $owes])>{{ rupiah($paymentSummary['balance']) }}</dd></div>
+        <dl class="grid gap-2 px-6 pb-4 tabular sm:grid-cols-3 sm:gap-4">
+            <div class="flex items-baseline justify-between gap-4 sm:block"><dt class="text-[13px] text-ink-muted">Total</dt><dd class="font-bold whitespace-nowrap">{{ rupiah($paymentSummary['total']) }}</dd></div>
+            <div class="flex items-baseline justify-between gap-4 sm:block"><dt class="text-[13px] text-ink-muted">Dibayar</dt><dd class="font-bold whitespace-nowrap text-primary">{{ rupiah($paymentSummary['paid']) }}</dd></div>
+            <div class="flex items-baseline justify-between gap-4 sm:block"><dt class="text-[13px] text-ink-muted">Sisa</dt><dd @class(['font-bold whitespace-nowrap', 'text-warning' => $owes])>{{ rupiah($paymentSummary['balance']) }}</dd></div>
         </dl>
         @if ($cancelledOrder)
             <p class="px-6 pb-4 text-[13px] text-ink-muted">Pesanan dibatalkan; tidak dihitung sebagai piutang. Pembayaran yang sudah masuk tetap tercatat.</p>
