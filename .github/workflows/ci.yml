@@ -59,3 +59,76 @@ jobs:
 
       - name: Tests (Pest)
         run: php artisan test
+
+  mysql:
+    name: Pest on MySQL 8
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: testing
+          MYSQL_USER: sim
+          MYSQL_PASSWORD: secret
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    # Job-level env beats phpunit.xml: its <env> entries are not force="true",
+    # so PHPUnit leaves variables that already exist alone.
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: testing
+      DB_USERNAME: sim
+      DB_PASSWORD: secret
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: bcmath, intl, mbstring, pdo_mysql, zip
+          coverage: none
+          tools: composer:v2
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          # No Vite build in this job: a "hot" file makes @vite print dev-server
+          # tags instead of reading public/build/manifest.json.
+          echo "http://127.0.0.1:5173" > public/hot
+
+      - name: Check the tests will use MySQL
+        run: php artisan tinker --execute="echo config('database.default').' '.DB::connection()->getPdo()->getAttribute(PDO::ATTR_SERVER_VERSION);" | tee /dev/stderr | grep -q '^mysql 8\.'
+
+      - name: Tests (Pest)
+        run: php artisan test --log-junit junit-mysql.xml
+
+      # The M1 stock-lock test is skipped on SQLite. Here nothing may be skipped,
+      # and that test must have run.
+      - name: Check no test was skipped on MySQL
+        run: |
+          sed -n 3p junit-mysql.xml
+          sed -n 3p junit-mysql.xml | grep -q 'skipped="0"'
+          grep -q 'blocks a second connection on the stock lock' junit-mysql.xml

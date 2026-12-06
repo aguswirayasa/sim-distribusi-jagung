@@ -60,14 +60,16 @@ describe('saving', function () {
 
         app()->forgetInstance(Settings::class);
 
-        expect(Settings::businessProfile())->toBe([
+        // toEqual, not toBe: MySQL JSON columns store object keys in their own
+        // order, and nothing in the app reads these rows by key position.
+        expect(Settings::businessProfile())->toEqual([
             'name' => 'UD Contoh Jagung',
             'owner' => 'Pemilik Contoh',
             'address' => 'Jl. Contoh No. 1',
             'phone' => '0800 1111 2222',
             'email' => 'usaha@contoh.test',
         ])
-            ->and(Settings::bankAccounts())->toBe([
+            ->and(Settings::bankAccounts())->toEqual([
                 ['bank' => 'Bank Contoh', 'account_number' => '0000-1111-22', 'account_name' => 'UD Contoh'],
                 ['bank' => 'Bank Lain', 'account_number' => '333 444', 'account_name' => 'Pemilik Contoh'],
             ])
