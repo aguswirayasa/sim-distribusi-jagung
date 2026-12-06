@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Buyer;
 
 use App\Http\Requests\Concerns\CustomerFields;
+use App\Http\Requests\Concerns\ParsesIndonesianNumbers;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -11,7 +12,7 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 class OrderRequest extends FormRequest
 {
-    use CustomerFields;
+    use CustomerFields, ParsesIndonesianNumbers;
 
     /** @return array<string, array<int, mixed>> */
     public function rules(): array
@@ -54,9 +55,7 @@ class OrderRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        if (is_string($this->input('qty_kg'))) {
-            // Accept "8000,5" as typed on an Indonesian keyboard.
-            $this->merge(['qty_kg' => str_replace(',', '.', trim($this->input('qty_kg')))]);
-        }
+        // "8.000" (thousand dots) and "8000,5" (decimal comma) as typed on an Indonesian keyboard.
+        $this->mergeIndonesianNumbers(['qty_kg']);
     }
 }

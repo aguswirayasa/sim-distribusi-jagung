@@ -2,11 +2,14 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Http\Requests\Concerns\ParsesIndonesianNumbers;
 use Illuminate\Foundation\Http\FormRequest;
 
 /** A-05 Kirim penawaran: price per kg, valid until, optional note. */
 class PriceOfferRequest extends FormRequest
 {
+    use ParsesIndonesianNumbers;
+
     /** @return array<string, array<int, mixed>> */
     public function rules(): array
     {
@@ -41,15 +44,7 @@ class PriceOfferRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        if (is_string($this->input('price_per_kg'))) {
-            // "5.600" and "Rp 5.600" as typed in Indonesian: dots are thousand separators, a comma is the decimal mark.
-            $price = preg_replace('/^Rp\s*/i', '', trim($this->input('price_per_kg')));
-            if (preg_match('/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/', $price)) {
-                $price = str_replace(['.', ','], ['', '.'], $price);
-            } else {
-                $price = str_replace(',', '.', $price);
-            }
-            $this->merge(['price_per_kg' => $price]);
-        }
+        // "5.600", "Rp 5.600" and "5600,50" as typed in Indonesian.
+        $this->mergeIndonesianNumbers(['price_per_kg'], stripRupiah: true);
     }
 }

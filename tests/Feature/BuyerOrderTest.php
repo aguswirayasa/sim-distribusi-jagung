@@ -93,6 +93,27 @@ describe('create', function () {
             ->and(app(StockService::class)->available())->toBe('20000.00');
     });
 
+    it('reads a quantity typed with thousand dots or a decimal comma', function (string $typed, string $stored) {
+        $this->actingAs($this->buyer)->post(route('buyer.orders.store'), validOrder(['qty_kg' => $typed]))
+            ->assertSessionHasNoErrors();
+
+        expect(Order::sole()->qty_kg)->toBe($stored);
+    })->with([
+        'titik ribuan' => ['8.000', '8000.00'],
+        'ribuan dan koma' => ['1.250,5', '1250.50'],
+        'dua titik ribuan' => ['1.000.000', '1000000.00'],
+        'polos' => ['8000', '8000.00'],
+        'koma desimal' => ['8000,5', '8000.50'],
+        'titik desimal' => ['8000.5', '8000.50'],
+    ]);
+
+    it('still refuses grouped numbers that are too large or too precise', function (string $typed) {
+        $this->actingAs($this->buyer)->post(route('buyer.orders.store'), validOrder(['qty_kg' => $typed]))
+            ->assertSessionHasErrors('qty_kg');
+
+        expect(Order::count())->toBe(0);
+    })->with(['1.250.500,5', '8.000,125']);
+
     it('BB-06 rejects a zero, negative or text quantity', function (mixed $qty) {
         $this->actingAs($this->buyer)
             ->from(route('buyer.orders.create'))
@@ -101,7 +122,7 @@ describe('create', function () {
             ->assertSessionHasErrors('qty_kg');
 
         expect(Order::count())->toBe(0);
-    })->with(['nol' => '0', 'negatif' => '-500', 'teks' => 'delapan ton', 'kosong' => '', 'tiga desimal' => '10.125']);
+    })->with(['nol' => '0', 'negatif' => '-500', 'teks' => 'delapan ton', 'kosong' => '', 'tiga desimal' => '10,125']);
 
     it('shows the quantity error in Indonesian', function () {
         $this->actingAs($this->buyer)
