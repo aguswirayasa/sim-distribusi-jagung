@@ -49,15 +49,22 @@
                         x-data="{
                             qty: {{ (float) $order->qty_kg }},
                             price: @js((string) old('price_per_kg', '')),
+                            // Keep in sync with App\Http\Requests\Concerns\ParsesIndonesianNumbers::parseIndonesianNumber():
+                            // strip Rp, dots group thousands, a comma is the decimal mark.
+                            parsePrice(value) {
+                                let v = String(value).trim().replace(/^Rp\.?\s*/i, '');
+                                v = /^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(v) ? v.replace(/\./g, '').replace(',', '.') : v.replace(',', '.');
+                                return /^-?\d+(\.\d+)?$/.test(v) ? parseFloat(v) : NaN;
+                            },
                             get total() {
-                                const p = parseFloat(String(this.price).replace(',', '.'));
+                                const p = this.parsePrice(this.price);
                                 return Number.isFinite(p) && p > 0 ? Math.round(this.qty * p * 100) / 100 : null;
                             },
                             rupiah(v) { return 'Rp ' + new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(v); },
                         }"
                     >
                         @csrf
-                        <x-input name="price_per_kg" label="Harga per kg (Rp)" type="number" step="0.01" min="0.01" inputmode="decimal" x-model="price" required />
+                        <x-input name="price_per_kg" label="Harga per kg (Rp)" inputmode="decimal" autocomplete="off" placeholder="mis. 5.600" x-model="price" required />
                         <x-input name="valid_until" label="Berlaku hingga" type="date" :value="$defaultValidUntil" :min="today()->toDateString()" help="Bawaan dari pengaturan; penawaran kedaluwarsa setelah tanggal ini." required />
                         <div class="rounded-md border border-line bg-surface-muted px-4 py-3 md:col-span-2" aria-live="polite">
                             <p class="text-[13px] font-bold text-ink-muted">Total untuk {{ kg($order->qty_kg) }}</p>

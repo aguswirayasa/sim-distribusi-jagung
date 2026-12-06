@@ -118,7 +118,11 @@ describe('show', function () {
         $this->actingAs($this->admin)->get(route('admin.orders.show', $order))
             ->assertSee('value="'.today()->addDays(4)->toDateString().'"', false)
             ->assertSee('qty: 2500', false)
-            ->assertSee('x-model="price"', false);
+            ->assertSee('x-model="price"', false)
+            // The live total parses "5.600" / "Rp 5.600" like ParsesIndonesianNumbers does.
+            ->assertSee('ParsesIndonesianNumbers', false)
+            ->assertSee("replace(/^Rp\\.?\\s*/i, '')", false)
+            ->assertSee('/^-?\\d{1,3}(\\.\\d{3})+(,\\d+)?$/', false);
     });
 
     it('shows the open offer instead of the form while the buyer has to answer', function () {
