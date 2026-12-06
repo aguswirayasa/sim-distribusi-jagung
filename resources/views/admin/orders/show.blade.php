@@ -57,7 +57,7 @@
                         }"
                     >
                         @csrf
-                        <x-input name="price_per_kg" label="Harga per kg" type="number" step="0.01" min="0.01" inputmode="decimal" suffix="Rp/kg" x-model="price" required />
+                        <x-input name="price_per_kg" label="Harga per kg (Rp)" type="number" step="0.01" min="0.01" inputmode="decimal" x-model="price" required />
                         <x-input name="valid_until" label="Berlaku hingga" type="date" :value="$defaultValidUntil" :min="today()->toDateString()" help="Bawaan dari pengaturan; penawaran kedaluwarsa setelah tanggal ini." required />
                         <div class="rounded-md border border-line bg-surface-muted px-4 py-3 md:col-span-2" aria-live="polite">
                             <p class="text-[13px] font-bold text-ink-muted">Total untuk {{ kg($order->qty_kg) }}</p>

@@ -30,8 +30,8 @@
             <p class="text-ink-muted">Penawaran ini sudah lewat masa berlakunya. Admin akan mengirim penawaran baru.</p>
         @else
             <div class="flex flex-col gap-2 sm:flex-row">
-                <x-button type="button" variant="primary" icon="check" class="flex-1" x-data x-on:click="$dispatch('open-modal', 'accept-offer')">Setujui harga</x-button>
-                <x-button type="button" icon="x" class="flex-1" x-data x-on:click="$dispatch('open-modal', 'reject-offer')">Tolak</x-button>
+                <x-button type="button" variant="primary" icon="check" class="sm:flex-1" x-data x-on:click="$dispatch('open-modal', 'accept-offer')">Setujui harga</x-button>
+                <x-button type="button" icon="x" class="sm:flex-1" x-data x-on:click="$dispatch('open-modal', 'reject-offer')">Tolak</x-button>
             </div>
 
             <x-modal name="accept-offer" title="Setujui penawaran?" max-width="md" focusable>
