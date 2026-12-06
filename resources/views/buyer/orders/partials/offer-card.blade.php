@@ -39,7 +39,7 @@
                 <form id="accept-offer-form" method="POST" action="{{ route('buyer.offers.accept', $offer) }}">@csrf</form>
                 <x-slot:footer>
                     <x-button type="button" x-on:click="$dispatch('close')">Kembali</x-button>
-                    <x-button form="accept-offer-form" icon="check">Ya, setujui</x-button>
+                    <x-button variant="primary" form="accept-offer-form" icon="check">Ya, setujui</x-button>
                 </x-slot:footer>
             </x-modal>
 

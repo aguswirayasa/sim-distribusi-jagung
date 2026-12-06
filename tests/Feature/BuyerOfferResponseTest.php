@@ -36,6 +36,12 @@ describe('offer card', function () {
             ->assertSee(route('buyer.offers.reject', $this->offer));
     });
 
+    it('styles the accept confirm as the primary action of its dialog', function () {
+        $html = $this->actingAs($this->buyer)->get(route('buyer.orders.show', $this->order))->getContent();
+
+        expect($html)->toMatch('/<button[^>]*class="btn-primary"[^>]*form="accept-offer-form"|<button[^>]*form="accept-offer-form"[^>]*class="btn-primary"/');
+    });
+
     it('shows no buttons on an offer past its valid-until date', function () {
         $this->travelTo(today()->addDays(3));
 
