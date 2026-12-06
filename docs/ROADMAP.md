@@ -317,8 +317,9 @@ All tasks depend on **T0.4 + T1.2** in addition to anything listed. Lanes A–F 
 ## M6 Hardening (`v1.0.0-rc.1`)
 
 ### T6.1 Responsive and accessibility pass
-- **Depends on:** M5 · **Owns:** fixes in `resources/views/**` only, plus `tests/Browser/screens.spec.js` (Playwright)
+- **Depends on:** M5 · **Owns:** fixes in `resources/views/**` only (including a new `resources/views/components/checkbox.blade.php`), plus `tests/Browser/screens.spec.js` (Playwright)
 - **Do:** a script that logs in as each role, visits every page at 1440 and 390 px, saves screenshots to `docs/screens/`, and fails on horizontal scroll or console errors. Fix whatever it finds.
+- **Also (review of PR #4):** add an `<x-checkbox name label help>` component that matches the other form components (label, `old()` value, error text, focus ring), with a usage comment and a gallery entry. Replace the hand-written "Aktif" checkboxes on the vehicle and driver forms with it.
 - **Acceptance:** BB-23; the script passes.
 
 ### T6.2 Landing page
