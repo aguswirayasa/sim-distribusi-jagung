@@ -122,8 +122,10 @@ stateDiagram-v2
     MenungguPenawaran --> Dibatalkan: Pembeli batal / Admin tolak
     Ditawarkan --> Disetujui: Pembeli setuju (stok dialokasikan)
     Ditawarkan --> DitolakPembeli: Pembeli tolak
+    Ditawarkan --> MenungguPenawaran: Penawaran kedaluwarsa
+    Ditawarkan --> Dibatalkan: Pembeli batal sebelum setuju
     DitolakPembeli --> Ditawarkan: Admin kirim penawaran baru
-    DitolakPembeli --> Dibatalkan: Admin tutup pesanan
+    DitolakPembeli --> Dibatalkan: Admin tutup / Pembeli batal
     Disetujui --> Dijadwalkan: Admin jadwalkan pengiriman
     Dijadwalkan --> DalamPengiriman: Admin catat berangkat (stok keluar)
     DalamPengiriman --> Selesai: Admin catat diterima
@@ -132,6 +134,8 @@ stateDiagram-v2
     Selesai --> [*]
     Dibatalkan --> [*]
 ```
+
+Two edges come from other rules in this plan: an offer that expires returns the order to *Menunggu Penawaran* (Q4, T3.6), and the buyer may cancel any time before accepting (B-09). A new offer is never sent while one is still open (R2).
 
 Payment runs **alongside** this (Belum bayar → Sebagian → Lunas) and does not block delivery, which matches the proposal: payment happens outside the app. Whether delivery should wait for a down payment is open question Q3.
 
