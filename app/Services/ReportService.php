@@ -345,10 +345,8 @@ class ReportService
      */
     public function buyerDashboard(?Customer $customer): array
     {
-        $orders = fn () => Order::forCustomer($customer);
-
         return [
-            'offers' => $orders()
+            'offers' => Order::forCustomer($customer)
                 ->inStatus(OrderStatus::Ditawarkan)
                 ->whereHas('openOffer')
                 ->with('openOffer')
@@ -366,7 +364,6 @@ class ReportService
                 ->get(),
             'outstanding' => $customer ? $this->payments->outstandingTotal($customer) : '0.00',
             'bank_accounts' => Settings::bankAccounts(),
-            'in_progress' => $orders()->inStatus([OrderStatus::MenungguPenawaran, OrderStatus::Disetujui])->count(),
         ];
     }
 
