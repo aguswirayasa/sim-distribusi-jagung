@@ -11,8 +11,8 @@ How to work a task is in [`CLAUDE.md`](../CLAUDE.md). The feature IDs (A-xx, B-x
 | M0 Foundation | `v0.1.0` | Sat 5 – Sun 6 Dec | T0.1 `done` · T0.2 `done` · T0.3 `done` · T0.4 `done` · T0.5 `done` |
 | M1 Domain model | — | Mon 7 Dec | T1.1 `done` · T1.2 `done` · T1.3 `done` · T1.4 `done` |
 | M2 Master data & stock | `v0.2.0` | Tue 8 – Wed 9 Dec | T2.1 `done` · T2.2 `done` · T2.3 `done` · T2.4 `done` · T2.5 `done` · T2.6 `done` |
-| M3 Orders & price offers | `v0.3.0` | Thu 10 – Sat 12 Dec | T3.1 `review` · T3.2 `review` · T3.3 `review` · T3.4 `review` · T3.5 `review` · T3.6 `review` |
-| M4 Shipments & payments | `v0.4.0` | Mon 14 – Wed 16 Dec | T4.1 `todo` · T4.2 `todo` · T4.3 `todo` · T4.4 `todo` · T4.5 `todo` · T4.6 `todo` |
+| M3 Orders & price offers | `v0.3.0` | Thu 10 – Sat 12 Dec | T3.1 `done` · T3.2 `done` · T3.3 `done` · T3.4 `done` · T3.5 `done` · T3.6 `done` |
+| M4 Shipments & payments | `v0.4.0` | Mon 14 – Wed 16 Dec | T4.1 `review` · T4.2 `review` · T4.3 `review` · T4.4 `review` · T4.5 `review` · T4.6 `review` |
 | M5 Reports & dashboards | `v0.5.0` | Thu 17 – Fri 18 Dec | T5.1 `todo` · T5.2 `todo` · T5.3 `todo` · T5.4 `todo` · T5.5 `todo` · T5.6 `todo` |
 | M6 Hardening | `v1.0.0-rc.1` | Sat 19 – Sun 20 Dec | T6.1 `todo` · T6.2 `todo` · T6.3 `todo` · T6.4 `todo` · T6.5 `todo` |
 | M7 Testing & release | `v1.0.0` | 21 Dec – 14 Jan | T7.1 `todo` · T7.2 `todo` · T7.3 `todo` · H7.4 `human` · H7.5 `human` |
@@ -248,7 +248,7 @@ All tasks depend on **T0.4 + T1.2** in addition to anything listed. Lanes A–F 
 - **Acceptance:** the UI flow from scheduling to *Selesai* passes on a 390 px screenshot.
 
 ### T4.3 Buyer delivery tracking (B-06)
-- **Depends on:** T4.2 · **Lane:** B · **Owns:** `resources/views/buyer/orders/partials/tracking.blade.php`, shipment notification listeners
+- **Depends on:** T4.2 · **Lane:** B · **Owns:** `resources/views/buyer/orders/partials/shipment.blade.php`, shipment notification listeners
 - **Do:** a timeline on the buyer's order detail (step times, plate, driver name and phone); notify the buyer when the status changes.
 - **Acceptance:** the buyer side of BB-16.
 

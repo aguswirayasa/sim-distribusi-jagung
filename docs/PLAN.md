@@ -149,7 +149,7 @@ Payment runs **alongside** this (Belum bayar → Sebagian → Lunas) and does no
 | | `/login`, `/register`, `/forgot-password` | Auth (Breeze) |
 | Buyer | `/pembeli/dashboard` | Offers waiting for my reply, active deliveries, my unpaid balance |
 | | `/pembeli/stok` | Available stock |
-| | `/pembeli/pesanan`, `/pembeli/pesanan/buat`, `/pembeli/pesanan/{order}` | My orders, new order, detail (offer card with Setuju/Tolak, delivery timeline, payments) |
+| | `/pembeli/pesanan`, `/pembeli/pesanan/tambah`, `/pembeli/pesanan/{order}` | My orders, new order, detail (offer card with Setuju/Tolak, delivery timeline, payments) |
 | | `/profile` | Profile |
 | Admin | `/admin/dashboard` | Dashboard |
 | | `/admin/pesanan`, `/admin/pesanan/{order}` | Orders, detail (offer form, history, schedule button) |

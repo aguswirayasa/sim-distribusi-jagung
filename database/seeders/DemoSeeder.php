@@ -135,12 +135,19 @@ class DemoSeeder extends Seeder
         $this->vehicles[2] = Vehicle::create([
             'plate_number' => 'EA 9002 DM', 'type' => 'Truk tronton', 'capacity_kg' => '15000.00', 'notes' => self::MARKER,
         ]);
+        // Free for the approved orders, so the schedule → dispatch → complete flow can be tried.
+        $this->vehicles[3] = Vehicle::create([
+            'plate_number' => 'EA 9003 DM', 'type' => 'Truk engkel', 'capacity_kg' => '10000.00', 'notes' => self::MARKER,
+        ]);
 
         $this->drivers[1] = Driver::create([
             'name' => 'Ketut Sopir Demo', 'phone' => '080000000101', 'license_number' => 'DEMO-0001', 'notes' => self::MARKER,
         ]);
         $this->drivers[2] = Driver::create([
             'name' => 'Nyoman Sopir Demo', 'phone' => '080000000102', 'license_number' => 'DEMO-0002', 'notes' => self::MARKER,
+        ]);
+        $this->drivers[3] = Driver::create([
+            'name' => 'Gede Sopir Demo', 'phone' => '080000000103', 'license_number' => 'DEMO-0003', 'notes' => self::MARKER,
         ]);
     }
 

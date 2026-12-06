@@ -84,10 +84,23 @@ class Order extends Model
         return $this->hasOne(PriceOffer::class)->latestOfMany();
     }
 
-    /** @return HasOne<Shipment, $this> */
+    /**
+     * The order's current shipment: the newest row. It is the active one,
+     * unless the order was cancelled (then it is the cancelled one). An
+     * order has at most one shipment that is not cancelled; earlier rows
+     * were cancelled by a reschedule (see shipments()).
+     *
+     * @return HasOne<Shipment, $this>
+     */
     public function shipment(): HasOne
     {
-        return $this->hasOne(Shipment::class);
+        return $this->hasOne(Shipment::class)->latest('id');
+    }
+
+    /** Every shipment, cancelled ones included, newest first. @return HasMany<Shipment, $this> */
+    public function shipments(): HasMany
+    {
+        return $this->hasMany(Shipment::class)->latest('id');
     }
 
     /** @return HasMany<Payment, $this> */

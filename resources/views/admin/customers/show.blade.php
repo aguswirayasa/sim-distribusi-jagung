@@ -47,7 +47,10 @@
             </dl>
         </x-card>
 
-        <x-stat label="Sisa tagihan" value="—" hint="Tampil setelah fitur pembayaran aktif.">
+        <x-stat label="Sisa tagihan" :value="rupiah($balance)" :hint="$unpaidOrders > 0 ? $unpaidOrders.' pesanan belum lunas' : 'Tidak ada tagihan terbuka.'">
+            @if ($unpaidOrders > 0 && Route::has('admin.payments.index'))
+                <p class="mt-2"><a href="{{ route('admin.payments.index') }}" class="text-sm font-bold text-primary hover:underline">Lihat di Pembayaran</a></p>
+            @endif
             <p class="mt-4 border-t border-line pt-4 text-ink-muted tabular">{{ $orders->total() }} pesanan tercatat</p>
         </x-stat>
     </div>

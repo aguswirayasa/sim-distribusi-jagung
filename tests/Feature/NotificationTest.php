@@ -24,16 +24,6 @@ beforeEach(function () {
     $this->everyone = fn () => [$this->admin, $this->otherAdmin, $this->buyer, $this->bystander];
 });
 
-/** Assert exactly $expected (and nobody else) got $class. */
-function assertOnlyNotified(string $class, array $expected, array $everyone): void
-{
-    foreach ($everyone as $user) {
-        in_array($user, $expected, true)
-            ? Notification::assertSentTo($user, $class)
-            : Notification::assertNotSentTo($user, $class);
-    }
-}
-
 describe('who gets notified', function () {
     it('OrderSubmitted goes to every admin', function () {
         Notification::fake();

@@ -75,7 +75,7 @@ describe('create', function () {
             ->assertSee('<option value="Tabanan" selected>', false)
             ->assertSee('<option value="Gianyar"', false)
             ->assertDontSee('Karangasem')
-            ->assertDontSee('Rp');
+            ->assertDontSee('Rp '); // with the space: a random CSRF token may contain "Rp"
     });
 
     it('BB-07 stores a Menunggu penawaran order without touching available stock', function () {
@@ -200,7 +200,7 @@ describe('show', function () {
         $response = $this->actingAs($this->buyer)->get(route('buyer.orders.show', $order));
 
         $response->assertSee('Admin sedang menyiapkan penawaran harga');
-        expect($response->getContent())->not->toContain('Rp');
+        expect($response->getContent())->not->toContain('Rp '); // with the space: a random CSRF token may contain "Rp"
     });
 
     it('shows the deal price after acceptance', function () {
