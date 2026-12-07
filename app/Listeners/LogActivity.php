@@ -13,14 +13,20 @@ use App\Events\PaymentDeleted;
 use App\Events\PaymentRecorded;
 use App\Events\ShipmentRescheduled;
 use App\Events\ShipmentStatusChanged;
+use App\Events\StockAdjusted;
+use App\Events\StockRecorded;
 use App\Models\Order;
+use App\Models\StockMovement;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * A-14 activity log: one entry per service-layer action, written from the
  * domain events (all dispatched after commit), so the services stay
- * untouched. The subject is always the order, so an order's history can
- * be filtered; the actor is the causer (null for the hourly expiry job).
+ * untouched. The subject is the order, so an order's history can be
+ * filtered, except for stock in and adjustments (log `persediaan`), whose
+ * subject is the stock movement. The actor is the causer (null for the
+ * hourly expiry job).
  * Discovered by its handle*() type hints, like the notification listeners.
  */
 class LogActivity
@@ -31,11 +37,14 @@ class LogActivity
 
     public const PAYMENTS = 'pembayaran';
 
+    public const STOCK = 'persediaan';
+
     /** log_name => label, for the filter and the chips. */
     public const CATEGORIES = [
         self::ORDERS => 'Pesanan',
         self::SHIPMENTS => 'Pengiriman',
         self::PAYMENTS => 'Pembayaran',
+        self::STOCK => 'Persediaan',
     ];
 
     public function handleOrderSubmitted(OrderSubmitted $e): void
@@ -111,6 +120,28 @@ class LogActivity
         ), ['payment_id' => $e->payment->id, 'amount' => (string) $e->payment->amount]);
     }
 
+    public function handleStockRecorded(StockRecorded $e): void
+    {
+        $m = $e->movement;
+        $note = $m->source_note ? " Catatan: {$m->source_note}" : '';
+
+        $this->write(self::STOCK, 'stock.recorded', $m, $e->by, 'Stok masuk '.kg($m->qty_kg).' dicatat, tanggal '.tanggal($m->moved_at).".{$note}", $this->stockProperties($m));
+    }
+
+    public function handleStockAdjusted(StockAdjusted $e): void
+    {
+        $m = $e->movement;
+        $signed = (bccomp((string) $m->qty_kg, '0', 2) > 0 ? '+' : '−').kg(ltrim((string) $m->qty_kg, '-'));
+
+        $this->write(self::STOCK, 'stock.adjusted', $m, $e->by, "Penyesuaian stok {$signed} dicatat. Alasan: {$m->source_note}", $this->stockProperties($m));
+    }
+
+    /** @return array<string, mixed> */
+    private function stockProperties(StockMovement $m): array
+    {
+        return ['movement_id' => $m->id, 'qty_kg' => (string) $m->qty_kg, 'moved_at' => $m->moved_at?->toDateString()];
+    }
+
     private function total(Order $order): string
     {
         return rupiah($order->fresh()?->total_amount);
@@ -119,11 +150,17 @@ class LogActivity
     /** @param  array<string, mixed>  $properties */
     private function log(string $category, string $event, Order $order, ?User $by, string $description, array $properties = []): void
     {
+        $this->write($category, $event, $order, $by, $description, ['order_code' => $order->code, ...$properties]);
+    }
+
+    /** @param  array<string, mixed>  $properties */
+    private function write(string $category, string $event, Model $subject, ?User $by, string $description, array $properties): void
+    {
         activity($category)
             ->event($event)
-            ->performedOn($order)
+            ->performedOn($subject)
             ->causedBy($by)
-            ->withProperties(['order_code' => $order->code, ...$properties])
+            ->withProperties($properties)
             ->log($description);
     }
 }

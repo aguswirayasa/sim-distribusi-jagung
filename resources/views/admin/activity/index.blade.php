@@ -1,11 +1,11 @@
 {{-- A-14 Log aktivitas: the entries App\Listeners\LogActivity writes, newest first, with filters. --}}
 @php
-    $chips = [App\Listeners\LogActivity::ORDERS => 'neutral', App\Listeners\LogActivity::SHIPMENTS => 'active', App\Listeners\LogActivity::PAYMENTS => 'success'];
+    $chips = [App\Listeners\LogActivity::ORDERS => 'neutral', App\Listeners\LogActivity::SHIPMENTS => 'active', App\Listeners\LogActivity::PAYMENTS => 'success', App\Listeners\LogActivity::STOCK => 'neutral'];
     $filtered = collect($filters)->filter()->isNotEmpty();
 @endphp
 
 <x-app-layout title="Log aktivitas">
-    <x-page-head title="Log aktivitas" help="Siapa mengubah apa, dan kapan: penawaran, persetujuan, pengiriman, dan pembayaran." />
+    <x-page-head title="Log aktivitas" help="Siapa mengubah apa, dan kapan: stok, penawaran, persetujuan, pengiriman, dan pembayaran." />
 
     <x-card :padding="false">
         <form method="GET" action="{{ route('admin.activity.index') }}" class="grid grid-cols-1 items-end gap-3 px-6 pt-5 pb-4 sm:grid-cols-2 lg:flex lg:flex-wrap">
@@ -28,7 +28,7 @@
 
         @if ($activities->isEmpty())
             <x-empty-state icon="history" :title="$filtered ? 'Tidak ada aktivitas yang cocok' : 'Belum ada aktivitas'">
-                {{ $filtered ? 'Ubah atau hapus filter untuk melihat aktivitas lain.' : 'Penawaran, pengiriman, dan pembayaran akan tercatat di sini.' }}
+                {{ $filtered ? 'Ubah atau hapus filter untuk melihat aktivitas lain.' : 'Stok, penawaran, pengiriman, dan pembayaran akan tercatat di sini.' }}
             </x-empty-state>
         @else
             <x-data-table :headers="['Waktu', 'Kategori', 'Aktivitas', 'Oleh']">
@@ -38,8 +38,10 @@
                         <td><x-chip :chip="$chips[$activity->log_name] ?? 'neutral'" :label="$categories[$activity->log_name] ?? $activity->log_name" /></td>
                         <td class="max-md:text-right">
                             {{ $activity->description }}
-                            @if ($activity->subject)
+                            @if ($activity->subject instanceof App\Models\Order)
                                 <a href="{{ route('admin.orders.show', $activity->subject) }}" class="ml-1 text-[13px] font-bold whitespace-nowrap text-primary hover:underline">Lihat pesanan</a>
+                            @elseif ($activity->subject instanceof App\Models\StockMovement)
+                                <a href="{{ route('admin.stock.index') }}" class="ml-1 text-[13px] font-bold whitespace-nowrap text-primary hover:underline">Lihat persediaan</a>
                             @endif
                         </td>
                         <td>{{ $activity->causer?->name ?? 'Sistem' }}</td>
