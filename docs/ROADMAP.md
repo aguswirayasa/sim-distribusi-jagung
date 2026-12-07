@@ -13,8 +13,8 @@ How to work a task is in [`CLAUDE.md`](../CLAUDE.md). The feature IDs (A-xx, B-x
 | M2 Master data & stock | `v0.2.0` | Tue 8 – Wed 9 Dec | T2.1 `done` · T2.2 `done` · T2.3 `done` · T2.4 `done` · T2.5 `done` · T2.6 `done` |
 | M3 Orders & price offers | `v0.3.0` | Thu 10 – Sat 12 Dec | T3.1 `done` · T3.2 `done` · T3.3 `done` · T3.4 `done` · T3.5 `done` · T3.6 `done` |
 | M4 Shipments & payments | `v0.4.0` | Mon 14 – Wed 16 Dec | T4.1 `done` · T4.2 `done` · T4.3 `done` · T4.4 `done` · T4.5 `done` · T4.6 `done` |
-| M5 Reports & dashboards | `v0.5.0` | Thu 17 – Fri 18 Dec | T5.0 `review` · T5.1 `review` · T5.2 `review` · T5.3 `review` · T5.4 `review` · T5.5 `review` · T5.6 `review` |
-| M6 Hardening | `v1.0.0-rc.1` | Sat 19 – Sun 20 Dec | T6.1 `todo` · T6.2 `todo` · T6.3 `todo` · T6.4 `todo` · T6.5 `todo` |
+| M5 Reports & dashboards | `v0.5.0` | Thu 17 – Fri 18 Dec | T5.0 `done` · T5.1 `done` · T5.2 `done` · T5.3 `done` · T5.4 `done` · T5.5 `done` · T5.6 `done` |
+| M6 Hardening | `v1.0.0-rc.1` | Sat 19 – Sun 20 Dec | T6.1 `in-progress` · T6.2 `in-progress` · T6.3 `in-progress` · T6.4 `in-progress` · T6.5 `in-progress` · T6.6 `in-progress` |
 | M7 Testing & release | `v1.0.0` | 21 Dec – 14 Jan | T7.1 `todo` · T7.2 `todo` · T7.3 `todo` · H7.4 `human` · H7.5 `human` |
 
 Status values: `todo` → `in-progress` → `review` (PR open) → `done` (merged). `human` = done by the student or the owner, not an agent.
@@ -348,6 +348,13 @@ All tasks depend on **T0.4 + T1.2** in addition to anything listed. Lanes A–F 
 ### T6.5 Black-box test document
 - **Depends on:** M5 · **Owns:** `docs/testing/black-box.md`
 - **Do:** turn PLAN §11.1 into the BAB IV table (ID, scenario, input, expected, **actual**, result). Fill in "actual" by running each case against `migrate:fresh --seed`, and link the screenshot evidence.
+
+### T6.6 Follow-ups from the PR #7 review
+- **Depends on:** M5 · **Owns:** `config/dompdf.php` (published) or the PDF controllers' `setOption` calls, `app/Events/StockRecorded.php`, `app/Events/StockAdjusted.php`, the event dispatch lines in `StockService::recordIn()` / `recordAdjustment()` (no rule changes), `app/Listeners/LogActivity.php`, `tests/Feature/ActivityLogTest.php`
+- **Do:**
+  - **(a)** Turn on DomPDF font subsetting (`enable_font_subsetting`). Record the report PDF and surat jalan sizes before and after; render page 1 of each to PNG and check both still look right.
+  - **(b)** Log stock in and stock adjustments in the activity log: `StockRecorded` / `StockAdjusted` events (`ShouldDispatchAfterCommit`) fired from `StockService::recordIn()` / `recordAdjustment()`, and listener entries in the existing `LogActivity` pattern (`log_name` `persediaan`, a category filter option).
+- **Acceptance:** both PDFs are smaller and render correctly; a test shows one activity entry per stock-in and per adjustment, and none when the service refuses the write.
 
 ---
 
