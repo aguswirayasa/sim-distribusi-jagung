@@ -37,12 +37,15 @@
                         <td class="whitespace-nowrap">{{ waktu($activity->created_at) }}</td>
                         <td><x-chip :chip="$chips[$activity->log_name] ?? 'neutral'" :label="$categories[$activity->log_name] ?? $activity->log_name" /></td>
                         <td class="max-md:text-right">
+                            {{-- One element, so the stacked phone row keeps the text and its link together. --}}
+                            <span>
                             {{ $activity->description }}
                             @if ($activity->subject instanceof App\Models\Order)
                                 <a href="{{ route('admin.orders.show', $activity->subject) }}" class="ml-1 text-[13px] font-bold whitespace-nowrap text-primary hover:underline">Lihat pesanan</a>
                             @elseif ($activity->subject instanceof App\Models\StockMovement)
                                 <a href="{{ route('admin.stock.index') }}" class="ml-1 text-[13px] font-bold whitespace-nowrap text-primary hover:underline">Lihat persediaan</a>
                             @endif
+                            </span>
                         </td>
                         <td>{{ $activity->causer?->name ?? 'Sistem' }}</td>
                     </tr>

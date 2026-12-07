@@ -64,7 +64,7 @@
                     <tr>
                         <td>{{ tanggal($payment->paid_at) }}</td>
                         <td class="font-bold"><a href="{{ route('admin.orders.show', $payment->order_id) }}" class="text-primary hover:underline">{{ $payment->order->code }}</a></td>
-                        <td class="max-w-48 whitespace-normal! break-words">{{ $payment->order->customer->displayName() }}</td>
+                        <td class="max-w-48 whitespace-normal! break-words max-md:max-w-none">{{ $payment->order->customer->displayName() }}</td>
                         <td>{{ $payment->bank_name }}</td>
                         <td>{{ $payment->reference_no ?: '—' }}</td>
                         <td class="text-right font-bold">{{ rupiah($payment->amount) }}</td>

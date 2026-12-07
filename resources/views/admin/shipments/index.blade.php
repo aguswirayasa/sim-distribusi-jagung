@@ -85,7 +85,7 @@
                         <td class="font-bold"><a href="{{ route('admin.shipments.show', $shipment) }}" class="text-primary hover:underline">{{ $shipment->code }}</a></td>
                         <td>{{ tanggal($shipment->scheduled_date) }}</td>
                         <td><a href="{{ route('admin.orders.show', $shipment->order) }}" class="hover:underline">{{ $shipment->order->code }}</a></td>
-                        <td class="max-w-48 whitespace-normal! break-words">{{ $shipment->order->customer->displayName() }}</td>
+                        <td class="max-w-48 whitespace-normal! break-words max-md:max-w-none">{{ $shipment->order->customer->displayName() }}</td>
                         <td>{{ $shipment->order->destination_regency }}</td>
                         <td class="text-right">{{ kg($shipment->order->qty_kg) }}</td>
                         <td>{{ $shipment->vehicle->plate_number }}</td>
