@@ -20,7 +20,7 @@ class OrderRequest extends FormRequest
         $customer = $this->customerRules();
 
         return [
-            'qty_kg' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:1000000'],
+            'qty_kg' => ['bail', 'required', 'numeric', 'decimal:0,2', 'gt:0', 'max:1000000'],
             'destination_regency' => $customer['regency'],
             'destination_address' => $customer['address'],
             'requested_date' => ['nullable', 'date', 'after_or_equal:today'],
