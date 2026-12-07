@@ -4,7 +4,7 @@
 --}}
 <section class="space-y-5">
     <header>
-        <h2 class="text-lg font-bold text-ink">{{ __('Delete Account') }}</h2>
+        <h2 class="text-lg font-bold text-ink">Hapus akun</h2>
         <p class="mt-1 text-ink-muted">
             @if ($canDeleteAccount)
                 Akun dan data profil usaha Anda akan dihapus permanen.
@@ -21,7 +21,7 @@
             icon="trash-2"
             x-data=""
             x-on:click.prevent="$dispatch('open-modal', 'confirm-user-deletion')"
-        >{{ __('Delete Account') }}</x-button>
+        >Hapus akun</x-button>
 
         <x-modal name="confirm-user-deletion" title="Hapus akun Anda?" max-width="md" :show="$errors->userDeletion->isNotEmpty()" focusable>
             <form id="delete-user-form" method="post" action="{{ route('profile.destroy') }}">

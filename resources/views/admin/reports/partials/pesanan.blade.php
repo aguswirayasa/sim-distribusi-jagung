@@ -30,7 +30,8 @@
     @if ($orders['rows'] === [])
         <x-empty-state icon="clipboard-list" title="Tidak ada pesanan dalam periode ini">
             Pilih periode lain untuk melihat pesanan.
-        </x-empty-state>
+            <x-slot:action><x-button :href="route('admin.orders.index')" icon="clipboard-list">Lihat pesanan</x-button></x-slot:action>
+            </x-empty-state>
     @else
         <x-data-table :headers="['Tanggal', 'Pesanan', 'Pelanggan', 'Tujuan', ['label' => 'Jumlah', 'align' => 'right'], 'Status', ['label' => 'Nilai', 'align' => 'right']]">
             @foreach ($orders['rows'] as $row)

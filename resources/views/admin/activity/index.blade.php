@@ -29,6 +29,7 @@
         @if ($activities->isEmpty())
             <x-empty-state icon="history" :title="$filtered ? 'Tidak ada aktivitas yang cocok' : 'Belum ada aktivitas'">
                 {{ $filtered ? 'Ubah atau hapus filter untuk melihat aktivitas lain.' : 'Stok, penawaran, pengiriman, dan pembayaran akan tercatat di sini.' }}
+                <x-slot:action>@if ($filtered)<x-button variant="ghost" :href="route('admin.activity.index')">Hapus filter</x-button>@else<x-button :href="route('admin.orders.index')" icon="clipboard-list">Lihat pesanan</x-button>@endif</x-slot:action>
             </x-empty-state>
         @else
             <x-data-table :headers="['Waktu', 'Kategori', 'Aktivitas', 'Oleh']">

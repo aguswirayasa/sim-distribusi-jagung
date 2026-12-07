@@ -18,5 +18,6 @@ test('new users can register', function () {
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('buyer.dashboard', absolute: false));
+    $response->assertRedirect(route('buyer.dashboard', absolute: false))
+        ->assertSessionHas('success', 'Akun pembeli Anda sudah dibuat. Buat pesanan pertama dari tombol Buat pesanan.');
 });

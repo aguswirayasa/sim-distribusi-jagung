@@ -6,7 +6,7 @@
 <x-app-layout title="Pembayaran">
     <x-page-head title="Pembayaran" help="Transfer dari pembeli dicatat di sini, penuh atau sebagian. Sisa tagihan dihitung otomatis." />
 
-    <section class="grid gap-4 sm:grid-cols-2" aria-label="Ringkasan piutang">
+    <section class="grid gap-4 sm:grid-cols-2" aria-label="Ringkasan sisa tagihan">
         <x-stat label="Total sisa tagihan" :value="rupiah($outstanding)" :hint="$orderCount.' pesanan belum lunas'" />
         <x-stat label="Pembeli dengan tagihan" :value="$groups->count()" hint="Pesanan yang dibatalkan tidak dihitung." />
     </section>
@@ -15,6 +15,7 @@
         @if ($groups->isEmpty())
             <x-empty-state icon="wallet" title="Semua pesanan sudah lunas">
                 Pesanan yang sudah disetujui dan belum lunas akan tampil di sini.
+                <x-slot:action><x-button :href="route('admin.orders.index')" icon="clipboard-list">Lihat pesanan</x-button></x-slot:action>
             </x-empty-state>
         @else
             <div class="divide-y divide-line border-t border-line">
@@ -57,7 +58,10 @@
 
     <x-card title="Riwayat pembayaran" :padding="false">
         @if ($history->isEmpty())
-            <x-empty-state icon="receipt" title="Belum ada pembayaran">Pembayaran yang dicatat akan tampil di sini.</x-empty-state>
+            <x-empty-state icon="receipt" title="Belum ada pembayaran">
+                Pembayaran yang dicatat akan tampil di sini.
+                <x-slot:action><x-button :href="route('admin.reports.index', ['tab' => 'pembayaran'])" icon="file-text">Lihat laporan pembayaran</x-button></x-slot:action>
+            </x-empty-state>
         @else
             <x-data-table :headers="['Tanggal', 'Pesanan', 'Pelanggan', 'Bank', 'Referensi', ['label' => 'Jumlah', 'align' => 'right'], 'Bukti', 'Dicatat oleh']">
                 @foreach ($history as $payment)

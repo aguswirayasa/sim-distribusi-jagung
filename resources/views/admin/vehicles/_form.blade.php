@@ -8,7 +8,7 @@
         <option value="Truk fuso"></option>
         <option value="Pikap"></option>
     </datalist>
-    <x-input name="capacity_kg" label="Kapasitas muat" type="number" step="0.01" min="0.01" inputmode="decimal" suffix="kg" :value="$vehicle->capacity_kg" required help="Pesanan yang lebih berat dari ini tidak bisa dijadwalkan dengan kendaraan ini." />
+    <x-input name="capacity_kg" label="Kapasitas muat" type="number" step="0.01" min="0.01" inputmode="decimal" suffix="kg" :value="$vehicle->capacity_kg === null ? null : (string) (float) $vehicle->capacity_kg" required help="Pesanan yang lebih berat dari ini tidak bisa dijadwalkan dengan kendaraan ini." />
 
     <x-checkbox name="is_active" label="Aktif" help="Hanya kendaraan aktif yang bisa dijadwalkan." :checked="$vehicle->is_active" class="sm:pt-7" />
 

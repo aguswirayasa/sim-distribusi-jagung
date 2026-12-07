@@ -20,6 +20,7 @@
         @if ($vehicles->isEmpty())
             <x-empty-state icon="truck" :title="$search !== '' || $status ? 'Tidak ada kendaraan yang cocok' : 'Belum ada kendaraan'">
                 {{ $search !== '' || $status ? 'Ubah pencarian atau filter status.' : 'Tambahkan truk yang dipakai untuk pengiriman.' }}
+                <x-slot:action>@if ($search !== '' || $status)<x-button variant="ghost" :href="route('admin.vehicles.index')">Hapus filter</x-button>@else<x-button :href="route('admin.vehicles.create')" icon="plus">Tambah kendaraan</x-button>@endif</x-slot:action>
             </x-empty-state>
         @else
             <x-data-table :headers="['Plat nomor', 'Jenis', ['label' => 'Kapasitas', 'align' => 'right'], 'Status', '']">

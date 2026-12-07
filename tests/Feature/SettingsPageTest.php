@@ -81,7 +81,7 @@ describe('saving', function () {
             ->assertSee('UD Contoh Jagung')
             ->assertSee('0000-1111-22')
             ->assertSee('Gianyar')
-            ->assertSee('value="7500.50"', false)
+            ->assertSee('value="7500.5"', false)
             ->assertSee('value="3"', false);
     });
 

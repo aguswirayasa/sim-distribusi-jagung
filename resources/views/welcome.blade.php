@@ -36,6 +36,9 @@
         </header>
 
         <main id="isi">
+            @if (session()->hasAny(['success', 'error', 'warning', 'info']))
+                <div class="mx-auto max-w-6xl px-4 pt-6 sm:px-6"><x-flash /></div>
+            @endif
             {{-- Intro --}}
             <section class="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-4 py-12 sm:px-6 lg:grid-cols-5 lg:py-20">
                 <div class="lg:col-span-3">

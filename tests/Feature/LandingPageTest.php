@@ -39,3 +39,14 @@ it('sends a signed-in user to their own dashboard', function (callable $user, st
     'admin' => [fn () => User::factory()->admin()->create(), 'admin.dashboard'],
     'buyer' => [fn () => Customer::factory()->withUser()->create()->user, 'buyer.dashboard'],
 ]);
+
+it('T6.4 ends logout and account deletion with a flash on the landing page', function () {
+    $buyer = Customer::factory()->withUser()->create()->user;
+
+    $this->actingAs($buyer)->post(route('logout'))->assertRedirect('/');
+    $this->get('/')->assertSee('Anda sudah keluar.');
+
+    $other = User::factory()->create();
+    $this->actingAs($other)->delete(route('profile.destroy'), ['password' => 'password'])->assertRedirect('/');
+    $this->get('/')->assertSee('Akun Anda sudah dihapus.');
+});

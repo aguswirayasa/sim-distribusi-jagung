@@ -44,6 +44,7 @@
         @if ($orders->isEmpty())
             <x-empty-state icon="clipboard-list" title="Tidak ada pesanan">
                 {{ array_filter($filters) ? 'Tidak ada pesanan yang cocok dengan filter ini.' : 'Pesanan dari pembeli akan muncul di sini.' }}
+                <x-slot:action>@if (array_filter($filters))<x-button variant="ghost" :href="route('admin.orders.index')">Hapus filter</x-button>@else<x-button :href="route('admin.customers.index')" icon="users">Lihat pelanggan</x-button>@endif</x-slot:action>
             </x-empty-state>
         @else
             <x-data-table :headers="['Pesanan', 'Tanggal', 'Pelanggan', 'Tujuan', ['label' => 'Jumlah', 'align' => 'right'], ['label' => 'Total', 'align' => 'right'], 'Status']">

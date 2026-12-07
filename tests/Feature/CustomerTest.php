@@ -203,7 +203,7 @@ describe('buyer account deletion', function () {
         $customer = Customer::factory()->withUser()->create();
         $user = $customer->user;
 
-        $this->actingAs($user)->get('/profile')->assertSee('Hapus Akun');
+        $this->actingAs($user)->get('/profile')->assertSee('Hapus akun');
 
         $this->actingAs($user)->delete('/profile', ['password' => 'password'])
             ->assertSessionHasNoErrors()

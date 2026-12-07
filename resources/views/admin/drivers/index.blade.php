@@ -1,5 +1,5 @@
 <x-app-layout title="Pengemudi">
-    <x-page-head title="Pengemudi" help="Sopir yang bisa ditugaskan mengantar pesanan.">
+    <x-page-head title="Pengemudi" help="Pengemudi yang bisa ditugaskan mengantar pesanan.">
         <x-slot:actions>
             <x-button variant="primary" icon="plus" :href="route('admin.drivers.create')">Tambah pengemudi</x-button>
         </x-slot:actions>
@@ -19,7 +19,8 @@
 
         @if ($drivers->isEmpty())
             <x-empty-state icon="id-card" :title="$search !== '' || $status ? 'Tidak ada pengemudi yang cocok' : 'Belum ada pengemudi'">
-                {{ $search !== '' || $status ? 'Ubah pencarian atau filter status.' : 'Tambahkan sopir yang mengantar pesanan.' }}
+                {{ $search !== '' || $status ? 'Ubah pencarian atau filter status.' : 'Tambahkan pengemudi yang mengantar pesanan.' }}
+                <x-slot:action>@if ($search !== '' || $status)<x-button variant="ghost" :href="route('admin.drivers.index')">Hapus filter</x-button>@else<x-button :href="route('admin.drivers.create')" icon="plus">Tambah pengemudi</x-button>@endif</x-slot:action>
             </x-empty-state>
         @else
             <x-data-table :headers="['Nama', 'Telepon', 'Nomor SIM', 'Status', '']">

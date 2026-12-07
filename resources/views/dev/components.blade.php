@@ -20,7 +20,7 @@
                 <div><dt class="text-xs text-ink-muted">Dialokasikan</dt><dd class="text-lg font-bold">{{ kg(16000) }}</dd></div>
             </dl>
         </x-stat>
-        <x-stat label="Total piutang" :value="rupiah(64250000)" hint="Dari 4 pesanan" />
+        <x-stat label="Total sisa tagihan" :value="rupiah(64250000)" hint="Dari 4 pesanan" />
     </section>
 
     <x-card title="Tombol">

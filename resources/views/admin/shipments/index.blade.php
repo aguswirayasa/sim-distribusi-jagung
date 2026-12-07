@@ -77,6 +77,7 @@
         @if ($shipments->isEmpty())
             <x-empty-state icon="truck" :title="$tab === 'aktif' ? 'Tidak ada pengiriman aktif' : 'Tidak ada pengiriman di sini'">
                 Jadwalkan pesanan yang sudah disetujui dari halaman pesanannya.
+                <x-slot:action><x-button :href="route('admin.orders.index', ['status' => 'disetujui'])" icon="clipboard-check">Lihat pesanan disetujui</x-button></x-slot:action>
             </x-empty-state>
         @else
             <x-data-table :headers="['Pengiriman', 'Tanggal kirim', 'Pesanan', 'Pelanggan', 'Tujuan', ['label' => 'Jumlah', 'align' => 'right'], 'Kendaraan', 'Pengemudi', 'Status']">
