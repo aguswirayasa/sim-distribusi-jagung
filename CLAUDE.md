@@ -44,10 +44,19 @@ PHP 8.3+ · Laravel 13 · MySQL 8 (SQLite in-memory for tests) · Blade + Tailwi
 ## 5. Checks before a PR
 
 ```bash
-composer test            # php artisan test (Pest)
+composer test            # php artisan test (Pest), on SQLite in memory
 vendor/bin/pint --test
 npm run build
 ```
+
+CI runs the suite twice: on SQLite (job `Pint, Pest and Vite build`) and on **MySQL 8** (job `Pest on MySQL 8`). **Both must pass**, and the MySQL job may not skip any test. Before you push, run the suite on MySQL too. Environment variables override `phpunit.xml`, so point it at an empty MySQL 8 database (the tests wipe it):
+
+```bash
+DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=testing \
+DB_USERNAME=sim DB_PASSWORD=secret php artisan test
+```
+
+No MySQL here? `apt-get install -y mysql-server && service mysql start`, then create the `testing` database and a user with rights on it.
 
 For a UI task, also attach a screenshot at 1440 px and at 390 px wide. There must be no horizontal scroll at 390 px.
 

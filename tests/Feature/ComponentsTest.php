@@ -30,19 +30,21 @@ it('renders every component in the gallery view', function () {
 it('shows only menu items whose route exists', function () {
     $this->actingAs($admin = User::factory()->admin()->create());
 
+    // A planned item whose route does not exist yet (every real one exists by M5).
+    config(['navigation.admin' => [...config('navigation.admin'), ['label' => 'Fitur nanti', 'route' => 'admin.future.index', 'icon' => 'circle']]]);
+
     $labels = fn () => collect(Sidebar::itemsFor($admin))->pluck('label')->all();
     $expected = fn () => collect(config('navigation.admin'))->filter(fn ($item) => Route::has($item['route']))->pluck('label')->all();
 
-    // Laporan (admin.reports.index) arrives in M5; until then it is hidden.
-    expect(Route::has('admin.reports.index'))->toBeFalse()
+    expect(Route::has('admin.future.index'))->toBeFalse()
         ->and($labels())->toBe($expected())
-        ->and($labels())->toContain('Dasbor')
-        ->and($labels())->not->toContain('Laporan');
+        ->and($labels())->toContain('Dasbor', 'Laporan')
+        ->and($labels())->not->toContain('Fitur nanti');
 
-    Route::middleware('web')->get('/admin/laporan', fn () => 'ok')->name('admin.reports.index');
+    Route::middleware('web')->get('/admin/fitur-nanti', fn () => 'ok')->name('admin.future.index');
     Route::getRoutes()->refreshNameLookups();
 
-    expect($labels())->toContain('Laporan')->and($labels())->toBe($expected());
+    expect($labels())->toContain('Fitur nanti')->and($labels())->toBe($expected());
 });
 
 it('gives each role its own menu and marks the current page active', function () {
