@@ -21,9 +21,9 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+// T6.2 landing page for guests; a signed-in user goes to their own dashboard
+// (the guest middleware uses redirectUsersTo → homeUrl(), see bootstrap/app.php).
+Route::view('/', 'welcome')->middleware('guest')->name('home');
 
 // Generic entry point (Breeze links, email verification): send each role to its own dashboard.
 Route::get('/dashboard', function () {
