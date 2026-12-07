@@ -14,7 +14,7 @@ How to work a task is in [`CLAUDE.md`](../CLAUDE.md). The feature IDs (A-xx, B-x
 | M3 Orders & price offers | `v0.3.0` | Thu 10 – Sat 12 Dec | T3.1 `done` · T3.2 `done` · T3.3 `done` · T3.4 `done` · T3.5 `done` · T3.6 `done` |
 | M4 Shipments & payments | `v0.4.0` | Mon 14 – Wed 16 Dec | T4.1 `done` · T4.2 `done` · T4.3 `done` · T4.4 `done` · T4.5 `done` · T4.6 `done` |
 | M5 Reports & dashboards | `v0.5.0` | Thu 17 – Fri 18 Dec | T5.0 `done` · T5.1 `done` · T5.2 `done` · T5.3 `done` · T5.4 `done` · T5.5 `done` · T5.6 `done` |
-| M6 Hardening | `v1.0.0-rc.1` | Sat 19 – Sun 20 Dec | T6.1 `in-progress` · T6.2 `in-progress` · T6.3 `in-progress` · T6.4 `in-progress` · T6.5 `in-progress` · T6.6 `in-progress` |
+| M6 Hardening | `v1.0.0-rc.1` | Sat 19 – Sun 20 Dec | T6.1 `review` · T6.2 `review` · T6.3 `review` · T6.4 `review` · T6.5 `review` · T6.6 `review` |
 | M7 Testing & release | `v1.0.0` | 21 Dec – 14 Jan | T7.1 `todo` · T7.2 `todo` · T7.3 `todo` · H7.4 `human` · H7.5 `human` |
 
 Status values: `todo` → `in-progress` → `review` (PR open) → `done` (merged). `human` = done by the student or the owner, not an agent.
