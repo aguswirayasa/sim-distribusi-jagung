@@ -4,7 +4,8 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "screens": "node tests/Browser/screens.spec.js"
     },
     "devDependencies": {
         "@fontsource-variable/dm-sans": "^5.3.0",

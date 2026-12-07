@@ -151,6 +151,13 @@ describe('PDF', function () {
             ->and($response->getContent())->toMatch('/MediaBox \[0(\.0+)? 0(\.0+)? 595\.2\d* 841\.8\d*\]/');
     });
 
+    it('T6.6 embeds only a subset of the font, so the file stays small', function () {
+        $pdf = $this->actingAs($this->admin)->get(route('admin.reports.pdf'))->getContent();
+
+        expect(preg_match('#/BaseFont /[A-Z]{6}\+DejaVuSans#', $pdf))->toBe(1)
+            ->and(strlen($pdf))->toBeLessThan(200_000);
+    });
+
     it('BB-22 the PDF renders the same report the screen shows', function () {
         $pdfData = null;
         View::composer('pdf.report', function ($view) use (&$pdfData) {

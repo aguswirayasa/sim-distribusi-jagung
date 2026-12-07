@@ -59,6 +59,7 @@
         @if ($orders->isEmpty())
             <x-empty-state icon="clipboard-list" title="Belum ada pesanan">
                 Pesanan pelanggan ini akan tampil di sini.
+                <x-slot:action><x-button variant="ghost" :href="route('admin.customers.index')" icon="arrow-left">Semua pelanggan</x-button></x-slot:action>
             </x-empty-state>
         @else
             <x-data-table :headers="['Pesanan', 'Tanggal', 'Tujuan', ['label' => 'Jumlah', 'align' => 'right'], ['label' => 'Total', 'align' => 'right'], 'Status']">

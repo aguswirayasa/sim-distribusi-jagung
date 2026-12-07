@@ -1,6 +1,6 @@
 {{-- B-02. No price anywhere on this page: the price comes with the admin's offer. --}}
 <x-app-layout title="Stok tersedia">
-    <x-page-head title="Stok tersedia" help="Jagung pipil kering yang siap dipesan saat ini.">
+    <x-page-head title="Stok tersedia" help="Jagung pipilan kering yang siap dipesan saat ini.">
         @if (Route::has('buyer.orders.create'))
             <x-slot:actions>
                 <x-button variant="primary" icon="plus" :href="route('buyer.orders.create')">Buat pesanan</x-button>

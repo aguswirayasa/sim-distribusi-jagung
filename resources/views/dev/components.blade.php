@@ -20,7 +20,7 @@
                 <div><dt class="text-xs text-ink-muted">Dialokasikan</dt><dd class="text-lg font-bold">{{ kg(16000) }}</dd></div>
             </dl>
         </x-stat>
-        <x-stat label="Total piutang" :value="rupiah(64250000)" hint="Dari 4 pesanan" />
+        <x-stat label="Total sisa tagihan" :value="rupiah(64250000)" hint="Dari 4 pesanan" />
     </section>
 
     <x-card title="Tombol">
@@ -60,6 +60,8 @@
             <x-input name="demo_qty" label="Jumlah" type="number" suffix="kg" help="Dalam kilogram, mis. 8000." />
             <x-select name="demo_regency" label="Kabupaten tujuan" placeholder="Pilih kabupaten" :options="['bangli' => 'Bangli', 'karangasem' => 'Karangasem', 'tabanan' => 'Tabanan']" />
             <x-input name="demo_date" label="Tanggal kirim" type="date" />
+            <x-checkbox name="demo_active" label="Aktif" help="Hanya kendaraan aktif yang bisa dijadwalkan." checked />
+            <x-checkbox name="demo_terms" label="Saya sudah memeriksa jumlahnya" :unchecked="false" />
             <x-textarea name="demo_notes" label="Catatan" class="md:col-span-2" placeholder="mis. bongkar di gudang belakang" />
             @php($errors->put('default', new Illuminate\Support\MessageBag(['demo_error' => 'Plat nomor sudah dipakai kendaraan lain.'])))
             <x-input name="demo_error" label="Plat nomor (contoh galat)" value="DR 0000 XX" />

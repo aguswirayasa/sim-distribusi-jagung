@@ -6,7 +6,7 @@
 @php($shipment = $order->shipment)
 @if ($shipment && ! $shipment->isCancelled())
     @php($shipment->loadMissing(['vehicle', 'driver', 'statusLogs']))
-    <x-card :title="'Status pengiriman '.$shipment->code">
+    <x-card :title="new Illuminate\Support\HtmlString('Status pengiriman <span class=whitespace-nowrap>'.e($shipment->code).'</span>')">
         <x-slot:actions><x-chip :status="$shipment->status" /></x-slot:actions>
 
         <x-timeline :steps="App\Support\ShipmentTimeline::steps($shipment)" />

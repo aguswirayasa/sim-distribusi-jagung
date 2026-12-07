@@ -37,6 +37,14 @@ it('A-12 downloads the surat jalan as an A4 PDF', function () {
         ->and($pdf)->toMatch('/MediaBox \[0(\.0+)? 0(\.0+)? 595\.2\d* 841\.8\d*\]/');
 });
 
+it('T6.6 embeds only a subset of the font, so the file stays small', function () {
+    $pdf = $this->actingAs($this->admin)->get(route('admin.shipments.pdf', $this->shipment))->getContent();
+
+    // A subset font's name gets a six-letter tag (e.g. SUBAAB+DejaVuSans); the whole DejaVu Sans made the file ~890 KB.
+    expect(preg_match('#/BaseFont /[A-Z]{6}\+DejaVuSans#', $pdf))->toBe(1)
+        ->and(strlen($pdf))->toBeLessThan(200_000);
+});
+
 it('renders the codes, customer, destination, qty, vehicle, driver and signature boxes', function () {
     $html = view('pdf.surat-jalan', [
         'shipment' => $this->shipment->load(['order.customer', 'vehicle', 'driver', 'scheduler']),

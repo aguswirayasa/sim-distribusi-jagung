@@ -50,7 +50,7 @@
 
     <div class="grid items-start gap-6 lg:grid-cols-3">
         <div class="min-w-0 space-y-6 lg:col-span-2">
-            <x-card :title="'Status pengiriman '.$shipment->code">
+            <x-card :title="new Illuminate\Support\HtmlString('Status pengiriman <span class=whitespace-nowrap>'.e($shipment->code).'</span>')">
                 <x-timeline :steps="App\Support\ShipmentTimeline::steps($shipment)" />
                 @if ($shipment->stockMovement)
                     <p class="mt-4 text-[13px] text-ink-muted tabular">Stok keluar {{ kg($shipment->stockMovement->qty_kg) }} dicatat {{ tanggal($shipment->stockMovement->moved_at) }}.</p>

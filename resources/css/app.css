@@ -58,7 +58,7 @@
   html { @apply font-sans antialiased; }
   body { @apply bg-canvas text-ink text-sm leading-normal; }
   * { @apply border-line; }
-  :focus-visible { @apply outline-2 outline-offset-2 outline-focus/40; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-focus; }
   .tabular { font-variant-numeric: tabular-nums; }
   button:not(:disabled), [role="button"] { cursor: pointer; }
 }

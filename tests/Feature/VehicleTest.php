@@ -140,3 +140,12 @@ describe('admin CRUD', function () {
         $this->get(route('admin.vehicles.index'))->assertSee('Sedang mengirim');
     });
 });
+
+it('T6.4 shows the capacity in the edit form without trailing zeros', function () {
+    $vehicle = Vehicle::factory()->capacity('8000')->create();
+
+    $this->actingAs(User::factory()->admin()->create())->get(route('admin.vehicles.edit', $vehicle))
+        ->assertOk()
+        ->assertSee('value="8000"', false)
+        ->assertDontSee('value="8000.00"', false);
+});

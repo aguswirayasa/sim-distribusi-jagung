@@ -37,7 +37,8 @@
     @if ($dist['rows'] === [])
         <x-empty-state icon="truck" title="Belum ada jagung yang dikirim dalam periode ini">
             Jumlah tercatat saat pengiriman ditandai berangkat.
-        </x-empty-state>
+            <x-slot:action><x-button :href="route('admin.shipments.index')" icon="truck">Lihat pengiriman</x-button></x-slot:action>
+            </x-empty-state>
     @else
         <x-data-table :headers="['Berangkat', 'Pengiriman', 'Pelanggan', 'Tujuan', 'Kendaraan', 'Pengemudi', ['label' => 'Jumlah', 'align' => 'right']]">
             @foreach ($dist['rows'] as $row)

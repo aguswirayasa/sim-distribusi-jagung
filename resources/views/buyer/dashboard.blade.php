@@ -25,6 +25,7 @@
         @if ($offers->isEmpty())
             <x-card>
                 <p class="text-ink-muted">Tidak ada penawaran yang menunggu respons Anda. Penawaran harga dari admin akan muncul di sini.</p>
+                <x-button variant="ghost" :href="route('buyer.orders.index')" icon="clipboard-list" class="mt-3 -ml-3">Lihat pesanan saya</x-button>
             </x-card>
         @else
             <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -63,6 +64,7 @@
         @if ($deliveries->isEmpty())
             <x-card>
                 <p class="text-ink-muted">Belum ada pengiriman yang berjalan. Setelah pesanan dijadwalkan, posisinya tampil di sini.</p>
+                <x-button variant="ghost" :href="route('buyer.orders.index')" icon="clipboard-list" class="mt-3 -ml-3">Lihat pesanan saya</x-button>
             </x-card>
         @else
             @foreach ($deliveries as $shipment)

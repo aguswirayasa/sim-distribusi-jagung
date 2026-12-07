@@ -1,0 +1,201 @@
+{
+  "ran_at": "2026-12-07T05:24:58.062Z",
+  "base": "http://127.0.0.1:8000",
+  "results": [
+    {
+      "id": "BB-01",
+      "ok": true,
+      "actual": "Diarahkan ke /admin/dashboard, halaman \"Dasbor\" tampil.",
+      "evidence": [
+        "evidence/BB-01.png"
+      ]
+    },
+    {
+      "id": "BB-02",
+      "ok": true,
+      "actual": "Tetap di /login; pesan \"Email atau kata sandi salah.\".",
+      "evidence": [
+        "evidence/BB-02.png"
+      ]
+    },
+    {
+      "id": "BB-03",
+      "ok": true,
+      "actual": "HTTP 403 untuk /admin/dashboard dan 403 untuk /admin/pesanan (\"403 Dilarang\").",
+      "evidence": [
+        "evidence/BB-03.png"
+      ]
+    },
+    {
+      "id": "BB-04",
+      "ok": true,
+      "actual": "Masuk otomatis ke /pembeli/dashboard dengan pesan \"Akun pembeli Anda sudah dibuat. Buat pesanan pertama dari tombol Buat pesanan.\"; akun berperan pembeli dan profil pelanggan \"Pembeli Uji BB\" (Bangli) tersimpan.",
+      "evidence": [
+        "evidence/BB-04.png"
+      ]
+    },
+    {
+      "id": "BB-05",
+      "ok": true,
+      "actual": "Tetap di /register; pesan \"Email sudah ada sebelumnya.\". Akun dengan email itu tetap 1.",
+      "evidence": [
+        "evidence/BB-05.png"
+      ]
+    },
+    {
+      "id": "BB-06",
+      "ok": true,
+      "actual": "\"0\" → \"Jumlah harus lebih dari 0 kg.\"; \"-5\" → \"Jumlah harus lebih dari 0 kg.\"; \"abc\" → \"Jumlah harus berupa angka dalam kg.\". Jumlah pesanan tetap 14.",
+      "evidence": [
+        "evidence/BB-06-1.png",
+        "evidence/BB-06-2.png",
+        "evidence/BB-06-3.png"
+      ]
+    },
+    {
+      "id": "BB-07",
+      "ok": true,
+      "actual": "Diketik \"2.000\"; pesanan ORD-2612-0010 tersimpan 2.000 kg dan berstatus Menunggu penawaran. Stok tersedia 36.850 kg sebelum dan 36.850 kg sesudah: tidak berubah.",
+      "evidence": [
+        "evidence/BB-07.png"
+      ]
+    },
+    {
+      "id": "BB-08",
+      "ok": true,
+      "actual": "Pesan \"Penawaran Rp 5.000/kg (total Rp 10.000.000) dikirim ke pembeli. Berlaku hingga 9 Des 2026.\". Status Ditawarkan; total Rp 10.000.000 = 2.000 kg × Rp 5.000 (pratinjau form: \"Total untuk 2.000 kg Rp 10.000.000\"). Pembeli menerima 1 notifikasi: \"Penawaran harga untuk ORD-2612-0010 Baru Rp 5.000/kg, total Rp 10.000.000. Berlaku hingga 9 Des 2026. Setujui atau tolak\".",
+      "evidence": [
+        "evidence/BB-08-admin.png",
+        "evidence/BB-08-pembeli.png"
+      ]
+    },
+    {
+      "id": "BB-09",
+      "ok": true,
+      "actual": "Pesan \"Penawaran disetujui. Stok untuk pesanan ORD-2612-0010 sudah disiapkan; admin akan menjadwalkan pengiriman.\". Status Disetujui; harga sepakat Rp 5.000/kg tersimpan. Stok tersedia turun dari 36.850 kg ke 34.850 kg (−2.000 kg).",
+      "evidence": [
+        "evidence/BB-09.png"
+      ]
+    },
+    {
+      "id": "BB-10",
+      "ok": true,
+      "actual": "Stok tersedia dibuat 4.850 kg, lebih kecil dari pesanan ORD-2612-0006 (9.000 kg). Setujui ditolak dengan pesan \"Maaf, penawaran belum dapat disetujui. Stok tersedia tidak mencukupi: dibutuhkan 9.000 kg, tersedia 4.850 kg. Admin sudah diberi tahu dan akan menghubungi Anda.\"; status tetap Ditawarkan.",
+      "evidence": [
+        "evidence/BB-10.png"
+      ]
+    },
+    {
+      "id": "BB-11",
+      "ok": true,
+      "actual": "Pesan \"Penawaran ditolak. Admin dapat mengirim penawaran baru. | Anda menolak penawaran terakhir. Admin dapat mengirim penawaran baru, atau Anda dapat membatalkan pesanan.\". Status Ditolak pembeli; admin melihat alasan pembeli dan formulir \"Kirim penawaran baru\".",
+      "evidence": [
+        "evidence/BB-11-pembeli.png",
+        "evidence/BB-11-admin.png"
+      ]
+    },
+    {
+      "id": "BB-12",
+      "ok": true,
+      "actual": "Pesan \"Stok masuk 30.000 kg dicatat.\". Di gudang 29.350 kg → 59.350 kg; stok tersedia 4.850 kg → 34.850 kg (keduanya +30.000 kg).",
+      "evidence": [
+        "evidence/BB-12.png"
+      ]
+    },
+    {
+      "id": "BB-13",
+      "ok": true,
+      "actual": "Plat \"ea 9001 dm\" (sama dengan EA 9001 DM) ditolak: \"Plat nomor sudah dipakai kendaraan lain.\".",
+      "evidence": [
+        "evidence/BB-13.png"
+      ]
+    },
+    {
+      "id": "BB-14",
+      "ok": true,
+      "actual": "Di formulir, \"EA 9100 BB · Pikap (DATA DEMO) · kapasitas 3.000 kg (tidak muat)\" tampil tetapi tidak bisa dipilih. Dipaksa lewat formulir yang diubah: \"Jumlah pesanan 10.000 kg melebihi kapasitas kendaraan EA 9100 BB (3.000 kg). Pilih kendaraan yang lebih besar.\". Status pesanan tetap Disetujui.",
+      "evidence": [
+        "evidence/BB-14.png"
+      ]
+    },
+    {
+      "id": "BB-15",
+      "ok": true,
+      "actual": "EA 9002 DM dan Nyoman Sopir Demo (sedang di KRM-2612-0001) tidak ada di pilihan. Dipaksa: \"Kendaraan EA 9002 DM sedang dipakai pengiriman KRM-2612-0001 yang belum selesai.\". Dengan kendaraan dan pengemudi yang bebas, penjadwalan berhasil: \"Pesanan ORD-2612-0005 dijadwalkan sebagai KRM-2612-0003, kirim 12 Des 2026.\".",
+      "evidence": [
+        "evidence/BB-15.png",
+        "evidence/BB-15-berhasil.png"
+      ]
+    },
+    {
+      "id": "BB-16",
+      "ok": true,
+      "actual": "Pesan \"Pengiriman KRM-2612-0002 berangkat. Stok keluar 7.500 kg dicatat.\". Baris stok keluar 7.500 kg tertulis; di gudang 59.350 kg → 51.850 kg. Pembeli melihat status Dalam pengiriman.",
+      "evidence": [
+        "evidence/BB-16-admin.png",
+        "evidence/BB-16-pembeli.png"
+      ]
+    },
+    {
+      "id": "BB-17",
+      "ok": true,
+      "actual": "Dijadwalkan → Selesai: \"Status pengiriman KRM-2612-0003 tidak dapat diubah dari \"Dijadwalkan\" ke \"Selesai\". Status hanya maju satu langkah: Dijadwalkan → Dalam pengiriman → Selesai.\". Dalam pengiriman → Dijadwalkan: \"Status pengiriman KRM-2612-0002 tidak dapat diubah dari \"Dalam pengiriman\" ke \"Dijadwalkan\". Status hanya maju satu langkah: Dijadwalkan → Dalam pengiriman → Selesai.\". Kedua status tidak berubah (dalam_pengiriman, dijadwalkan).",
+      "evidence": [
+        "evidence/BB-17-lompat.png",
+        "evidence/BB-17-mundur.png"
+      ]
+    },
+    {
+      "id": "BB-18",
+      "ok": true,
+      "actual": "Pesan \"Pembayaran Rp 20.000.000 untuk ORD-2612-0005 dicatat. Sisa tagihan Rp 31.800.000.\". Total Rp 51.800.000, dibayar Rp 20.000.000, sisa Rp 31.800.000, status Sebagian.",
+      "evidence": [
+        "evidence/BB-18.png"
+      ]
+    },
+    {
+      "id": "BB-19",
+      "ok": true,
+      "actual": "Formulir terbuka lagi dengan pesan \"Jumlah Rp 40.000.000 melebihi sisa tagihan pesanan ORD-2612-0005 (Rp 31.800.000).\". Sisa tetap Rp 31.800.000.",
+      "evidence": [
+        "evidence/BB-19.png"
+      ]
+    },
+    {
+      "id": "BB-20",
+      "ok": true,
+      "actual": "\"Isi sisa tagihan\" mengisi Rp 31.800.000. Pesan \"Pembayaran Rp 31.800.000 untuk ORD-2612-0005 dicatat. Pesanan sudah lunas.\". Sisa Rp 0, status Lunas.",
+      "evidence": [
+        "evidence/BB-20.png"
+      ]
+    },
+    {
+      "id": "BB-21",
+      "ok": true,
+      "actual": "Periode 1–30 Nov 2026: 3 baris pengiriman, semuanya berangkat di November; tidak ada pesanan Desember. Jumlah baris 26.500 kg = total \"26.500 kg\".",
+      "evidence": [
+        "evidence/BB-21.png"
+      ]
+    },
+    {
+      "id": "BB-22",
+      "ok": true,
+      "actual": "Terunduh laporan-2026-11-01_2026-11-30.pdf dan laporan-2026-11-01_2026-11-30.xlsx. Total di layar \"26.500 kg\"; di PDF sama; di Excel (sel angka, lembar Distribusi) 26500.",
+      "evidence": [
+        "evidence/BB-22.png",
+        "evidence/BB-22-pdf-1.png",
+        "evidence/laporan-2026-11-01_2026-11-30.pdf",
+        "evidence/laporan-2026-11-01_2026-11-30.xlsx"
+      ]
+    },
+    {
+      "id": "BB-23",
+      "ok": true,
+      "actual": "Lebar 375 px: sidebar tersembunyi dan terbuka sebagai laci dari tombol menu; baris tabel pesanan bertumpuk menjadi kartu (display: block); scrollWidth 375 = clientWidth 375, tanpa gulir mendatar. Seluruh halaman juga lolos npm run screens (1440 dan 390 px).",
+      "evidence": [
+        "evidence/BB-23-tabel.png",
+        "evidence/BB-23-laci.png"
+      ]
+    }
+  ]
+}

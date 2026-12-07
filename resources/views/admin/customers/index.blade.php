@@ -19,6 +19,7 @@
         @if ($customers->isEmpty())
             <x-empty-state icon="users" :title="$search !== '' ? 'Tidak ada pelanggan yang cocok' : 'Belum ada pelanggan'">
                 {{ $search !== '' ? 'Coba kata kunci lain.' : 'Pelanggan muncul di sini setelah mendaftar atau ditambahkan admin.' }}
+                <x-slot:action>@if ($search !== '')<x-button variant="ghost" :href="route('admin.customers.index')">Hapus pencarian</x-button>@else<x-button :href="route('admin.customers.create')" icon="plus">Tambah pelanggan</x-button>@endif</x-slot:action>
             </x-empty-state>
         @else
             <x-data-table :headers="['Pelanggan', 'Telepon', 'Kabupaten', ['label' => 'Pesanan', 'align' => 'right'], 'Akun', '']">

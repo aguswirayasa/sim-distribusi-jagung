@@ -26,12 +26,12 @@
 
             @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
                 <p class="mt-2 text-ink">
-                    {{ __('Your email address is unverified.') }}
-                    <button form="send-verification" class="text-primary underline">{{ __('Click here to re-send the verification email.') }}</button>
+                    Email Anda belum diverifikasi.
+                    <button form="send-verification" class="text-primary underline">Kirim ulang email verifikasi.</button>
                 </p>
 
                 @if (session('status') === 'verification-link-sent')
-                    <p class="mt-2 font-bold text-primary">{{ __('A new verification link has been sent to your email address.') }}</p>
+                    <p class="mt-2 font-bold text-primary">Tautan verifikasi baru sudah dikirim ke email Anda.</p>
                 @endif
             @endif
         </div>
