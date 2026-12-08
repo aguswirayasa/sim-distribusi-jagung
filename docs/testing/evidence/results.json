@@ -1,5 +1,5 @@
 {
-  "ran_at": "2026-12-07T05:24:58.062Z",
+  "ran_at": "2026-12-08T04:56:37.147Z",
   "base": "http://127.0.0.1:8000",
   "results": [
     {
@@ -37,7 +37,7 @@
     {
       "id": "BB-05",
       "ok": true,
-      "actual": "Tetap di /register; pesan \"Email sudah ada sebelumnya.\". Akun dengan email itu tetap 1.",
+      "actual": "Tetap di /register; pesan \"Email sudah terdaftar. Masuk, atau pakai email lain.\". Akun dengan email itu tetap 1.",
       "evidence": [
         "evidence/BB-05.png"
       ]
@@ -63,7 +63,7 @@
     {
       "id": "BB-08",
       "ok": true,
-      "actual": "Pesan \"Penawaran Rp 5.000/kg (total Rp 10.000.000) dikirim ke pembeli. Berlaku hingga 9 Des 2026.\". Status Ditawarkan; total Rp 10.000.000 = 2.000 kg × Rp 5.000 (pratinjau form: \"Total untuk 2.000 kg Rp 10.000.000\"). Pembeli menerima 1 notifikasi: \"Penawaran harga untuk ORD-2612-0010 Baru Rp 5.000/kg, total Rp 10.000.000. Berlaku hingga 9 Des 2026. Setujui atau tolak\".",
+      "actual": "Pesan \"Penawaran Rp 5.000/kg (total Rp 10.000.000) dikirim ke pembeli. Berlaku hingga 10 Des 2026.\". Status Ditawarkan; total Rp 10.000.000 = 2.000 kg × Rp 5.000 (pratinjau form: \"Total untuk 2.000 kg Rp 10.000.000\"). Pembeli menerima 1 notifikasi: \"Penawaran harga untuk ORD-2612-0010 Baru Rp 5.000/kg, total Rp 10.000.000. Berlaku hingga 10 Des 2026. Setujui atau tola\".",
       "evidence": [
         "evidence/BB-08-admin.png",
         "evidence/BB-08-pembeli.png"
@@ -121,7 +121,7 @@
     {
       "id": "BB-15",
       "ok": true,
-      "actual": "EA 9002 DM dan Nyoman Sopir Demo (sedang di KRM-2612-0001) tidak ada di pilihan. Dipaksa: \"Kendaraan EA 9002 DM sedang dipakai pengiriman KRM-2612-0001 yang belum selesai.\". Dengan kendaraan dan pengemudi yang bebas, penjadwalan berhasil: \"Pesanan ORD-2612-0005 dijadwalkan sebagai KRM-2612-0003, kirim 12 Des 2026.\".",
+      "actual": "EA 9002 DM dan Nyoman Sopir Demo (sedang di KRM-2612-0001) tidak ada di pilihan. Dipaksa: \"Kendaraan EA 9002 DM sedang dipakai pengiriman KRM-2612-0001 yang belum selesai.\". Dengan kendaraan dan pengemudi yang bebas, penjadwalan berhasil: \"Pesanan ORD-2612-0005 dijadwalkan sebagai KRM-2612-0003, kirim 13 Des 2026.\".",
       "evidence": [
         "evidence/BB-15.png",
         "evidence/BB-15-berhasil.png"
