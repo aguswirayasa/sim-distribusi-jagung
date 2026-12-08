@@ -69,9 +69,13 @@ class PaymentService
         }
 
         $path = null;
+        // Set when the payment row commits. After-commit listeners (PaymentRecorded) run
+        // inside the commit, so an exception from one also reaches the catch below; the
+        // proof of a committed payment must then stay (Codex finding on PR #6).
+        $committed = false;
 
         try {
-            return DB::transaction(function () use ($order, $amount, $paidAt, $bank, $reference, $by, $proof, $notes, &$path) {
+            return DB::transaction(function () use ($order, $amount, $paidAt, $bank, $reference, $by, $proof, $notes, &$path, &$committed) {
                 $order = Order::whereKey($order->getKey())->lockForUpdate()->firstOrFail();
 
                 if ($order->total_amount === null) {
@@ -106,12 +110,19 @@ class PaymentService
                     'recorded_by' => $by->id,
                 ]);
 
+                // Registered before the event, so it runs first: callbacks run in order.
+                // Inside a caller's transaction both wait for the outermost commit.
+                DB::afterCommit(function () use (&$committed) {
+                    $committed = true;
+                });
+
                 PaymentRecorded::dispatch($payment->setRelation('order', $order), $by);
 
                 return $payment;
             });
         } catch (Throwable $e) {
-            if ($path !== null) {
+            // Only a payment that never committed leaves its uploaded file behind.
+            if ($path !== null && ! $committed) {
                 Storage::disk(self::PROOF_DISK)->delete($path);
             }
 

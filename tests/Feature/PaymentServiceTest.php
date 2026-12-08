@@ -11,6 +11,7 @@ use App\Models\Payment;
 use App\Models\User;
 use App\Services\PaymentService;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
@@ -146,9 +147,51 @@ describe('record (R7)', function () {
 
         expect(Storage::disk('local')->allFiles())->toBe([]);
     });
+
+    it('keeps the proof of a committed payment when an after-commit listener throws (PR #6 Codex finding)', function () {
+        Storage::fake('local');
+        Event::listen(PaymentRecorded::class, fn () => throw new RuntimeException('Notifikasi gagal disimpan.'));
+
+        expect(fn () => ($this->record)('1000', proof: UploadedFile::fake()->image('bukti.jpg')))
+            ->toThrow(RuntimeException::class, 'Notifikasi gagal disimpan.');
+
+        $payment = Payment::sole();
+        expect($payment->proof_path)->not->toBeNull();
+        Storage::disk('local')->assertExists($payment->proof_path);
+    });
+
+    it('inside a caller\'s transaction: keeps the proof when the outer commit\'s listener throws, drops it when refused', function () {
+        Storage::fake('local');
+        Event::listen(PaymentRecorded::class, fn () => throw new RuntimeException('Notifikasi gagal disimpan.'));
+
+        expect(fn () => DB::transaction(fn () => ($this->record)('1000', proof: UploadedFile::fake()->image('bukti.jpg'))))
+            ->toThrow(RuntimeException::class);
+        Storage::disk('local')->assertExists(Payment::sole()->proof_path);
+
+        expect(fn () => DB::transaction(fn () => ($this->record)('999999999', proof: UploadedFile::fake()->image('lain.jpg'))))
+            ->toThrow(DomainRuleException::class);
+        expect(Storage::disk('local')->allFiles())->toBe([Payment::sole()->proof_path]);
+    });
 });
 
 describe('delete', function () {
+    it('removes the proof only once the delete commits, even if a listener then throws', function () {
+        Storage::fake('local');
+        $first = ($this->record)('1000', proof: UploadedFile::fake()->image('satu.jpg'));
+        $last = ($this->record)('2000', proof: UploadedFile::fake()->image('dua.jpg'));
+        Event::listen(PaymentDeleted::class, fn () => throw new RuntimeException('Notifikasi gagal disimpan.'));
+
+        // Refused (not the latest): nothing committed, so both files stay.
+        expect(fn () => $this->service->delete($first, $this->admin))->toThrow(DomainRuleException::class);
+        Storage::disk('local')->assertExists([$first->proof_path, $last->proof_path]);
+
+        // Committed, then the listener throws: the row and its file are both gone, and the caller sees the error.
+        expect(fn () => $this->service->delete($last, $this->admin))->toThrow(RuntimeException::class);
+        expect(Payment::pluck('id')->all())->toBe([$first->id]);
+        Storage::disk('local')->assertMissing($last->proof_path);
+        Storage::disk('local')->assertExists($first->proof_path);
+    });
+
     it('deletes only the latest payment, with its proof', function () {
         Storage::fake('local');
         Event::fake([PaymentDeleted::class]);
