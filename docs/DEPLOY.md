@@ -492,6 +492,7 @@ Beberapa hosting mematikan fungsi `proc_open`, `exec`, `shell_exec` (lihat `disa
 
 ```bash
 cd /srv/sim-distribusi-jagung              # cPanel: cd ~/sim-distribusi-jagung, dan "php" = PHP83
+sudo -u simjagung bash scripts/backup.sh    # cadangan dulu
 sudo -u simjagung php artisan down          # mode perawatan: pengunjung melihat halaman 503
 sudo -u simjagung git pull                  # atau: git fetch --tags && git checkout v1.0.1
 sudo -u simjagung composer install --no-dev --optimize-autoloader --prefer-dist --no-interaction
@@ -556,7 +557,119 @@ sudo -u simjagung php artisan tinker --execute="\$u = App\Models\User::where('em
 
 ### C4. Cadangan dan pemulihan
 
-Bagian ini ditambahkan bersama skrip cadangan (T7.2).
+Setelah buku catatan kertas tidak dipakai lagi, database inilah satu-satunya catatan usaha. Skrip `scripts/backup.sh` membuat dua berkas setiap kali berjalan:
+
+| Berkas | Isi |
+|---|---|
+| `sim-distribusi-jagung_db_YYYY-MM-DD_HHMMSS.sql.gz` | Seluruh database (`mysqldump --single-transaction --routines --triggers`), dikompres gzip |
+| `sim-distribusi-jagung_bukti_YYYY-MM-DD_HHMMSS.tar.gz` | Semua foto/PDF bukti transfer (`storage/app/private/payment-proofs`). Tanpa berkas ini, pemulihan kehilangan semua bukti transfer. |
+
+Yang dilakukan skrip:
+
+- Cadangan yang lebih tua dari **14 hari** dihapus (bisa diubah dengan `KEEP_DAYS`). Penghapusan hanya dilakukan setelah cadangan baru berhasil, jadi cadangan lama tidak ikut terhapus saat dump gagal.
+- Skrip **gagal dengan keras** (kode keluar bukan 0, tulisan `GAGAL` di log) jika `mysqldump` gagal, hasil dump kosong (tidak ada `CREATE TABLE`) atau terpotong (tidak ada penanda `Dump completed`), atau arsip rusak. Berkas setengah jadi dihapus.
+- Semua kejadian dicatat di `BACKUP_DIR/backup.log`.
+- Berkas cadangan dibuat dengan izin 600 (hanya pemiliknya yang bisa membaca).
+- Dua cadangan tidak bisa berjalan bersamaan (kunci `flock`).
+
+**Kredensial.** Nama database, host, port dan pengguna dibaca dari `.env` aplikasi. Kata sandinya diambil dari `~/.my.cnf` (izin 600) jika berkas itu ada; jika tidak, dari `DB_PASSWORD` di `.env`, yang ditulis ke berkas sementara berizin 600 lalu dihapus. Kata sandi **tidak pernah** muncul di baris perintah (yang bisa dilihat pengguna lain lewat `ps`) dan tidak ditulis di skrip. Skrip menolak berjalan jika `~/.my.cnf` bisa dibaca orang lain.
+
+Disarankan membuat `~/.my.cnf`, karena berkas ini juga dipakai perintah `mysql` saat pemulihan:
+
+```bash
+sudo -u simjagung bash -c 'umask 077; cat > ~/.my.cnf' <<'EOF'
+[client]
+user=simjagung
+password="GANTI-SANDI-DB"
+host=127.0.0.1
+EOF
+```
+
+(cPanel: buat berkas `.my.cnf` di folder rumah dengan File Manager, isi `user`/`password` dari B3 tanpa baris `host`, lalu ubah izinnya menjadi `600` lewat *Permissions*.)
+
+**Pengaturan (opsional, lewat variabel lingkungan):**
+
+| Variabel | Bawaan | Arti |
+|---|---|---|
+| `APP_DIR` | folder di atas `scripts/` | Folder aplikasi |
+| `BACKUP_DIR` | `~/backups/sim-distribusi-jagung` | Tempat cadangan. Harus **di luar** folder web. |
+| `KEEP_DAYS` | `14` | Jumlah hari cadangan yang disimpan |
+| `LOG_FILE` | `BACKUP_DIR/backup.log` | Berkas log |
+
+**Uji sekali dengan tangan:**
+
+```bash
+sudo -u simjagung bash /srv/sim-distribusi-jagung/scripts/backup.sh
+# 2026-12-13 02:44:38 Mulai cadangan database 'sim_distribusi_jagung' (kredensial dari /home/simjagung/.my.cnf).
+# 2026-12-13 02:44:38 OK database: /home/simjagung/backups/sim-distribusi-jagung/sim-distribusi-jagung_db_2026-12-13_024438.sql.gz (8.0K).
+# 2026-12-13 02:44:38 OK bukti transfer: /home/simjagung/backups/sim-distribusi-jagung/sim-distribusi-jagung_bukti_2026-12-13_024438.tar.gz (1 file).
+# 2026-12-13 02:44:38 Selesai. 0 cadangan lebih tua dari 14 hari dihapus.
+```
+
+**Jadwalkan setiap hari** (misalnya pukul 02.00 WITA, saat aplikasi sepi). Zona waktu cron mengikuti zona waktu server; periksa dengan `timedatectl` (atau atur dengan `sudo timedatectl set-timezone Asia/Makassar`).
+
+- VPS: `sudo crontab -u simjagung -e`, tambahkan:
+  ```cron
+  0 2 * * * /bin/bash /srv/sim-distribusi-jagung/scripts/backup.sh >> /dev/null 2>&1
+  ```
+- cPanel: **Cron Jobs** → *Once Per Day* (ubah jam ke `2`) → perintah:
+  ```
+  /bin/bash /home/USERCPANEL/sim-distribusi-jagung/scripts/backup.sh >> /dev/null 2>&1
+  ```
+
+Keluaran dibuang karena semuanya sudah ada di `backup.log`. Periksa log sesekali: `tail ~/backups/sim-distribusi-jagung/backup.log`.
+
+**Simpan salinan di tempat lain.** Cadangan di server yang sama ikut hilang jika servernya rusak. Paling sedikit seminggu sekali, unduh berkas cadangan terbaru (`.sql.gz` dan `.tar.gz`) ke laptop atau Google Drive pemilik, atau lewat File Manager di cPanel. Di VPS, salin dulu ke folder rumah pengguna login Anda, lalu unduh dengan `scp` atau WinSCP:
+
+```bash
+sudo install -o "$USER" -m 600 /home/simjagung/backups/sim-distribusi-jagung/*_2026-12-13_* ~/
+# lalu di laptop: scp USERLOGIN@server:'sim-distribusi-jagung_*' .
+```
+
+#### Memulihkan (restore)
+
+Semua perintah di bawah memakai `~/.my.cnf` di atas, jadi kata sandi tidak perlu diketik. Ganti nama berkas dengan cadangan yang dipilih.
+
+**1. Uji pemulihan ke database percobaan** (disarankan sebulan sekali, untuk memastikan cadangan benar-benar bisa dipakai):
+
+```bash
+# VPS: buat database percobaan dan beri akses ke simjagung
+sudo mysql -e "CREATE DATABASE sim_uji_pulih CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; GRANT ALL PRIVILEGES ON sim_uji_pulih.* TO 'simjagung'@'localhost';"
+# (cPanel: buat database USERCPANEL_ujipulih lewat MySQL Databases dan tambahkan pengguna aplikasi dengan ALL PRIVILEGES)
+
+# Folder cadangan hanya bisa dibuka simjagung, jadi perintahnya dijalankan sebagai simjagung
+sudo -u simjagung bash -c "gunzip -c ~/backups/sim-distribusi-jagung/sim-distribusi-jagung_db_2026-12-13_024438.sql.gz | mysql sim_uji_pulih"
+
+# Bandingkan jumlah baris beberapa tabel penting
+for t in users customers orders price_offers shipments stock_movements payments; do
+  printf '%-16s %6s %6s\n' $t \
+    "$(sudo -u simjagung mysql -N -e "SELECT COUNT(*) FROM sim_distribusi_jagung.$t")" \
+    "$(sudo -u simjagung mysql -N -e "SELECT COUNT(*) FROM sim_uji_pulih.$t")"
+done
+
+sudo mysql -e "DROP DATABASE sim_uji_pulih;"
+```
+
+**2. Pemulihan sungguhan** (database rusak, terhapus, atau pindah server):
+
+```bash
+cd /srv/sim-distribusi-jagung
+sudo -u simjagung php artisan down
+
+# a. Database: isi database (kosong atau lama) dengan cadangan
+sudo -u simjagung bash -c "gunzip -c ~/backups/sim-distribusi-jagung/sim-distribusi-jagung_db_2026-12-13_024438.sql.gz | mysql sim_distribusi_jagung"
+
+# b. Bukti transfer: ekstrak ke storage/app/private (membuat folder payment-proofs/)
+sudo -u simjagung tar -xzf /home/simjagung/backups/sim-distribusi-jagung/sim-distribusi-jagung_bukti_2026-12-13_024438.tar.gz \
+  -C /srv/sim-distribusi-jagung/storage/app/private
+
+sudo -u simjagung php artisan optimize
+sudo -u simjagung php artisan up
+```
+
+Dump berisi `DROP TABLE IF EXISTS` untuk setiap tabel, jadi bisa langsung ditimpakan ke database lama. Di server baru, buat dulu database dan penggunanya (A2/B3) dan pasang aplikasinya (A3–A11, tanpa `migrate` dan `AdminSeeder`), lalu pulihkan. Jika `APP_KEY` di server baru berbeda, semua pengguna hanya perlu login ulang; tidak ada data yang dienkripsi dengan kunci itu. Meski begitu, simpan salinan `.env` (terutama `APP_KEY`) di tempat aman.
+
+Buka satu pesanan yang punya bukti transfer dan klik *Lihat bukti* untuk memastikan bukti kembali.
 
 ### C5. Daftar periksa serah terima (H7.5)
 
