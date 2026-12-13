@@ -1,10 +1,10 @@
-{{-- Brand mark (DESIGN ง6): an ear of corn in its husk on a forest square, then the name.
+{{-- Brand mark (DESIGN ยง6): an ear of corn in its husk on a forest square, then the name.
      public/images/logo-mark.svg is the same drawing in hex for the favicon and PDFs; keep them in sync. --}}
 @props(['href' => null, 'subtitle' => true])
 
 @php($tag = $href ? 'a' : 'div')
 
-<{{ $tag }} @if ($href) href="{{ $href }}" @endif {{ $attributes->class('flex items-center gap-3') }}>
+<{{ $tag }} @if ($href) href="{{ $href }}" @endif {{ $attributes->class('flex items-center gap-3') }} data-brand>
     <svg class="size-10 shrink-0" viewBox="0 0 48 48" aria-hidden="true">
         <rect width="48" height="48" rx="12" class="fill-primary"/>
         <g class="fill-maize">
