@@ -33,6 +33,94 @@ BACKUP_DIR="${BACKUP_DIR:-$HOME/backups/sim-distribusi-jagung}"
 KEEP_DAYS="${KEEP_DAYS:-14}"
 LOG_FILE="${LOG_FILE:-$BACKUP_DIR/backup.log}"
 PREFIX="sim-distribusi-jagung"
+ENV_FILE="$APP_DIR/.env"
+
+# The value part of a .env line (everything after "="), read the way the app's
+# dotenv parser (vlucas/phpdotenv) reads it, without executing the file:
+#   "double quoted"  up to the closing unescaped quote; \" and \\ are escapes;
+#                    anything after the closing quote (a # comment) is dropped
+#   'single quoted'  up to the next single quote, no escapes
+#   unquoted         up to the first # (with or without a space before it),
+#                    surrounding spaces trimmed
+# Returns 1 on an unterminated quote (phpdotenv refuses such a file too).
+parse_env_value() {
+    local raw="$1" quote out="" ch next i
+    raw="${raw#"${raw%%[![:space:]]*}"}"
+    quote="${raw:0:1}"
+    if [ "$quote" = '"' ] || [ "$quote" = "'" ]; then
+        for ((i = 1; i < ${#raw}; i++)); do
+            ch="${raw:i:1}"
+            next="${raw:i+1:1}"
+            if [ "$quote" = '"' ] && [ "$ch" = "\\" ] && { [ "$next" = '"' ] || [ "$next" = "\\" ]; }; then
+                out+="$next"
+                i=$((i + 1))
+            elif [ "$ch" = "$quote" ]; then
+                printf '%s' "$out"
+                return 0
+            else
+                out+="$ch"
+            fi
+        done
+        return 1
+    fi
+    raw="${raw%%#*}"
+    raw="${raw%"${raw##*[![:space:]]}"}"
+    printf '%s' "$raw"
+}
+
+# KEY's value from ENV_FILE; the last line for a key wins, as in phpdotenv.
+env_value() {
+    local line
+    line="$(grep -E "^[[:space:]]*(export[[:space:]]+)?$1[[:space:]]*=" "$ENV_FILE" | tail -n 1 || true)"
+    [ -n "$line" ] || return 0
+    parse_env_value "${line#*=}"
+}
+
+# `backup.sh --self-test` checks the parser against values phpdotenv returns
+# for the same lines (CI runs it). It touches no database and no files.
+if [ "${1:-}" = "--self-test" ]; then
+    failures=0
+    check() { # raw expected [status]
+        local got status=0
+        got="$(parse_env_value "$1")" || status=$?
+        if [ "$got" != "$2" ] || [ "$status" != "${3:-0}" ]; then
+            printf 'FAIL  %-26s expected [%s] (status %s), got [%s] (status %s)\n' "$1" "$2" "${3:-0}" "$got" "$status"
+            failures=$((failures + 1))
+        else
+            printf 'ok    %-26s -> [%s]\n' "$1" "$got"
+        fi
+    }
+    check '"p a#ss" # c' 'p a#ss'
+    check "'x' # c" 'x'
+    check 'plain#notcomment' 'plain'
+    check 'plain # comment' 'plain'
+    check '"with \" quote"' 'with " quote'
+    check '"back\\slash"' 'back\slash'
+    check '"a#b"#c' 'a#b'
+    check "'a\\b' # single quotes keep backslashes" 'a\b'
+    check '"app-pass" # comment' 'app-pass'
+    check '  spaced  ' 'spaced'
+    check '' ''
+    check '""' ''
+    check '"unterminated' '' 1
+
+    ENV_FILE="$(mktemp "${TMPDIR:-/tmp}/backup-selftest.XXXXXX")"
+    printf 'DB_PASSWORD=first\nDB_PASSWORD="second" # wins\nexport DB_HOST=127.0.0.1\nDB_EMPTY=\n' >"$ENV_FILE"
+    for pair in 'DB_PASSWORD=second' 'DB_HOST=127.0.0.1' 'DB_EMPTY=' 'DB_MISSING='; do
+        got="$(env_value "${pair%%=*}")"
+        if [ "$got" = "${pair#*=}" ]; then
+            printf 'ok    env_value %-16s -> [%s]\n' "${pair%%=*}" "$got"
+        else
+            printf 'FAIL  env_value %-16s expected [%s], got [%s]\n' "${pair%%=*}" "${pair#*=}" "$got"
+            failures=$((failures + 1))
+        fi
+    done
+    rm -f "$ENV_FILE"
+
+    [ "$failures" -eq 0 ] && echo "self-test passed" && exit 0
+    echo "self-test FAILED ($failures)"
+    exit 1
+fi
 
 mkdir -p "$BACKUP_DIR"
 
@@ -60,7 +148,6 @@ cleanup() {
 trap cleanup EXIT
 
 [[ "$KEEP_DAYS" =~ ^[1-9][0-9]*$ ]] || die "KEEP_DAYS harus bilangan bulat positif, bukan '$KEEP_DAYS'."
-[ -f "$APP_DIR/.env" ] || die "File $APP_DIR/.env tidak ditemukan. Atur APP_DIR ke folder aplikasi."
 command -v mysqldump >/dev/null || die "mysqldump tidak ditemukan."
 
 # One run at a time (a slow dump must not overlap the next cron run).
@@ -69,29 +156,20 @@ if command -v flock >/dev/null; then
     flock -n 9 || die "Cadangan lain masih berjalan."
 fi
 
-# Read KEY from .env without executing the file: strips surrounding quotes
-# and a trailing comment on unquoted values.
-env_value() {
-    local line value
-    line="$(grep -E "^[[:space:]]*$1[[:space:]]*=" "$APP_DIR/.env" | tail -n 1 || true)"
-    value="${line#*=}"
-    value="${value#"${value%%[![:space:]]*}"}"
-    value="${value%"${value##*[![:space:]]}"}"
-    if [[ "$value" == \"*\" ]]; then
-        value="${value:1:${#value}-2}"
-        value="${value//\\\"/\"}"
-    elif [[ "$value" == \'*\' ]]; then
-        value="${value:1:${#value}-2}"
-    else
-        value="${value%%[[:space:]]#*}"
-    fi
-    printf '%s' "$value"
+[ -f "$ENV_FILE" ] || die "File $ENV_FILE tidak ditemukan. Atur APP_DIR ke folder aplikasi."
+read_env() { # VAR KEY: assign, or stop loudly on an unterminated quote
+    local value
+    value="$(env_value "$2")" || die "Nilai $2 di $ENV_FILE tidak bisa dibaca: tanda kutip tidak ditutup."
+    printf -v "$1" '%s' "$value"
 }
-
-DB_CONNECTION="$(env_value DB_CONNECTION)"
+read_env DB_CONNECTION DB_CONNECTION
+read_env DB_DATABASE DB_DATABASE
+read_env DB_USERNAME DB_USERNAME
+read_env DB_PASSWORD DB_PASSWORD
+read_env DB_HOST DB_HOST
+read_env DB_PORT DB_PORT
 [ "${DB_CONNECTION:-mysql}" = "mysql" ] || [ "$DB_CONNECTION" = "mariadb" ] \
     || die "DB_CONNECTION=$DB_CONNECTION; skrip ini hanya untuk MySQL/MariaDB."
-DB_DATABASE="$(env_value DB_DATABASE)"
 [ -n "$DB_DATABASE" ] || die "DB_DATABASE kosong di $APP_DIR/.env."
 
 # Option file for mysqldump. With ~/.my.cnf, mysqldump reads it by itself; we
@@ -113,16 +191,16 @@ option_line() { # name value → name="value" with \ and " escaped; empty → sk
         perms="$(stat -c '%a' "$MYCNF" 2>/dev/null || stat -f '%Lp' "$MYCNF")"
         [ "$perms" = "600" ] || [ "$perms" = "400" ] \
             || die "$MYCNF harus bermode 600 (sekarang $perms). Jalankan: chmod 600 $MYCNF"
-        grep -qE '^[[:space:]]*user[[:space:]]*=' "$MYCNF" || option_line user "$(env_value DB_USERNAME)"
-        grep -qE '^[[:space:]]*host[[:space:]]*=' "$MYCNF" || option_line host "$(env_value DB_HOST)"
-        grep -qE '^[[:space:]]*port[[:space:]]*=' "$MYCNF" || option_line port "$(env_value DB_PORT)"
+        grep -qE '^[[:space:]]*user[[:space:]]*=' "$MYCNF" || option_line user "$DB_USERNAME"
+        grep -qE '^[[:space:]]*host[[:space:]]*=' "$MYCNF" || option_line host "$DB_HOST"
+        grep -qE '^[[:space:]]*port[[:space:]]*=' "$MYCNF" || option_line port "$DB_PORT"
         CRED_SOURCE="$MYCNF"
     else
-        option_line user "$(env_value DB_USERNAME)"
-        option_line password "$(env_value DB_PASSWORD)"
-        option_line host "$(env_value DB_HOST)"
-        option_line port "$(env_value DB_PORT)"
-        CRED_SOURCE="$APP_DIR/.env"
+        option_line user "$DB_USERNAME"
+        option_line password "$DB_PASSWORD"
+        option_line host "$DB_HOST"
+        option_line port "$DB_PORT"
+        CRED_SOURCE="$ENV_FILE"
     fi
 } >"$OPTS_FILE"
 
