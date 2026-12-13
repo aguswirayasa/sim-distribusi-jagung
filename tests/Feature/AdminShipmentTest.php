@@ -56,7 +56,7 @@ describe('access', function () {
 
         $this->get(route('admin.shipments.index'))->assertOk()->assertSee($shipment->code);
         $this->get(route('admin.shipments.create', ['order' => $other->id]))->assertOk()->assertSee('Jadwalkan pengiriman');
-        $this->get(route('admin.shipments.show', $shipment))->assertOk()->assertSee('Status pengiriman '.$shipment->code);
+        $this->get(route('admin.shipments.show', $shipment))->assertOk()->assertSeeText('Status pengiriman '.$shipment->code);
         $this->get(route('admin.shipments.edit', $shipment))->assertOk()->assertSee('Ubah jadwal pengiriman');
     });
 

@@ -16,6 +16,7 @@
         href="{{ route($route) }}"
         {{ $attributes->class(['btn-ghost relative text-ink-muted hover:text-ink', 'text-ink!' => request()->routeIs('*.notifications.*')]) }}
         aria-label="Notifikasi{{ $unread ? ", {$unread} belum dibaca" : '' }}"
+        @if (request()->routeIs('*.notifications.*')) aria-current="page" @endif
     >
         <x-lucide-bell class="size-5" aria-hidden="true" />
         @if ($unread)

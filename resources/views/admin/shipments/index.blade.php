@@ -77,6 +77,7 @@
         @if ($shipments->isEmpty())
             <x-empty-state icon="truck" :title="$tab === 'aktif' ? 'Tidak ada pengiriman aktif' : 'Tidak ada pengiriman di sini'">
                 Jadwalkan pesanan yang sudah disetujui dari halaman pesanannya.
+                <x-slot:action><x-button :href="route('admin.orders.index', ['status' => 'disetujui'])" icon="clipboard-check">Lihat pesanan disetujui</x-button></x-slot:action>
             </x-empty-state>
         @else
             <x-data-table :headers="['Pengiriman', 'Tanggal kirim', 'Pesanan', 'Pelanggan', 'Tujuan', ['label' => 'Jumlah', 'align' => 'right'], 'Kendaraan', 'Pengemudi', 'Status']">
@@ -85,7 +86,7 @@
                         <td class="font-bold"><a href="{{ route('admin.shipments.show', $shipment) }}" class="text-primary hover:underline">{{ $shipment->code }}</a></td>
                         <td>{{ tanggal($shipment->scheduled_date) }}</td>
                         <td><a href="{{ route('admin.orders.show', $shipment->order) }}" class="hover:underline">{{ $shipment->order->code }}</a></td>
-                        <td class="max-w-48 whitespace-normal! break-words">{{ $shipment->order->customer->displayName() }}</td>
+                        <td class="max-w-48 whitespace-normal! break-words max-md:max-w-none">{{ $shipment->order->customer->displayName() }}</td>
                         <td>{{ $shipment->order->destination_regency }}</td>
                         <td class="text-right">{{ kg($shipment->order->qty_kg) }}</td>
                         <td>{{ $shipment->vehicle->plate_number }}</td>

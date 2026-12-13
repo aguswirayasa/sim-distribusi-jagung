@@ -32,7 +32,8 @@
     @if ($pay['rows'] === [])
         <x-empty-state icon="wallet" title="Tidak ada pembayaran dalam periode ini">
             Pembayaran dicatat di menu Pembayaran.
-        </x-empty-state>
+            <x-slot:action><x-button :href="route('admin.payments.index')" icon="wallet">Buka pembayaran</x-button></x-slot:action>
+            </x-empty-state>
     @else
         <x-data-table :headers="['Tanggal bayar', 'Pesanan', 'Pelanggan', 'Bank', 'No. referensi', ['label' => 'Jumlah', 'align' => 'right']]">
             @foreach ($pay['rows'] as $row)

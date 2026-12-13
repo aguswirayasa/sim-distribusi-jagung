@@ -28,7 +28,7 @@
             <div class="flex items-baseline justify-between gap-4 sm:block"><dt class="text-[13px] text-ink-muted">Sisa</dt><dd @class(['font-bold whitespace-nowrap', 'text-warning' => $owes])>{{ rupiah($paymentSummary['balance']) }}</dd></div>
         </dl>
         @if ($cancelledOrder)
-            <p class="px-6 pb-4 text-[13px] text-ink-muted">Pesanan dibatalkan; tidak dihitung sebagai piutang. Pembayaran yang sudah masuk tetap tercatat.</p>
+            <p class="px-6 pb-4 text-[13px] text-ink-muted">Pesanan dibatalkan; tidak dihitung dalam sisa tagihan. Pembayaran yang sudah masuk tetap tercatat.</p>
         @endif
 
         @if ($paymentRows->isEmpty())

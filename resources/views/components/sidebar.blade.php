@@ -56,7 +56,7 @@
                     'flex min-h-[42px] items-center gap-3 rounded-md px-3',
                     'bg-primary-soft text-ink' => request()->routeIs('profile.*'),
                     'hover:bg-surface-muted hover:text-ink' => ! request()->routeIs('profile.*'),
-                ])>
+                ]) @if (request()->routeIs('profile.*')) aria-current="page" @endif>
                     <x-lucide-circle-user class="size-4 shrink-0" aria-hidden="true" />
                     Profil
                 </a>

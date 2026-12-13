@@ -39,7 +39,7 @@ describe('buyer order page (B-06)', function () {
 
         $this->actingAs($this->buyer)->get(route('buyer.orders.show', $this->order))
             ->assertOk()
-            ->assertSee('Status pengiriman '.$shipment->code)
+            ->assertSeeText('Status pengiriman '.$shipment->code)
             ->assertSeeInOrder(['Dijadwalkan', 'Dalam pengiriman', 'Selesai'])
             ->assertSee('DK 7777 ZZ')
             ->assertSee('Ketut Sopir')
@@ -81,7 +81,7 @@ describe('buyer order page (B-06)', function () {
         $new = $this->service->reschedule($old, Vehicle::factory()->capacity('9000')->create(), $this->driver, today()->addDays(2), $this->admin);
 
         $this->actingAs($this->buyer)->get(route('buyer.orders.show', $this->order))
-            ->assertSee('Status pengiriman '.$new->code)->assertDontSee($old->code);
+            ->assertSeeText('Status pengiriman '.$new->code)->assertDontSee($old->code);
     });
 
     it('keeps another buyer out of the order and its tracking', function () {

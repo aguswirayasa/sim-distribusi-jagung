@@ -37,7 +37,11 @@ class RegisterRequest extends FormRequest
     /** @return array<string, string> */
     public function messages(): array
     {
-        return $this->customerMessages();
+        return [
+            ...$this->customerMessages(),
+            // BB-05: the stock laravel-lang text ("Email sudah ada sebelumnya.") reads oddly here.
+            'email.unique' => 'Email sudah terdaftar. Masuk, atau pakai email lain.',
+        ];
     }
 
     /** @return array{name: string, email: string, password: string} */

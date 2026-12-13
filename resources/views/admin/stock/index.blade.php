@@ -39,6 +39,7 @@
         @if ($movements->isEmpty())
             <x-empty-state icon="warehouse" title="Belum ada catatan stok">
                 Catat stok masuk saat jagung dari petani tiba di gudang.
+                <x-slot:action>@if (array_filter(array_intersect_key($filters, array_flip(['jenis', 'dari', 'sampai']))))<x-button variant="ghost" :href="route('admin.stock.index')">Hapus filter</x-button>@else<x-button type="button" icon="plus" x-data x-on:click="$dispatch('open-modal', 'stock-in')">Catat stok masuk</x-button>@endif</x-slot:action>
             </x-empty-state>
         @else
             <x-data-table :headers="['Tanggal', 'Jenis', 'Keterangan', ['label' => 'Jumlah', 'align' => 'right'], 'Dicatat oleh']">

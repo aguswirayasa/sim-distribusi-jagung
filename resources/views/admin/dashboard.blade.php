@@ -1,6 +1,6 @@
 {{--
     A-01 admin dashboard, in the DESIGN §4 order: 1) available stock,
-    2) Perlu tindakan, 3) piutang, 4) kg per month (Chart.js), 5) latest
+    2) Perlu tindakan, 3) sisa tagihan (receivables), 4) kg per month (Chart.js), 5) latest
     orders. Each "Perlu tindakan" count links to the filtered list that
     already exists. Every figure comes from ReportService::adminDashboard().
 --}}
@@ -62,7 +62,7 @@
                 <li class="border-t border-line pt-1">
                     <a href="{{ route('admin.payments.index') }}" class="flex min-h-[48px] items-center justify-between gap-3 rounded-md px-2 hover:bg-surface-muted">
                         <span>
-                            Total piutang
+                            Total sisa tagihan
                             <span class="block text-[13px] text-ink-muted">{{ $receivable_count }} pesanan belum lunas</span>
                         </span>
                         <span @class(['font-bold tabular whitespace-nowrap', 'text-warning' => $receivable_count > 0])>{{ rupiah($outstanding) }}</span>
@@ -113,6 +113,7 @@
         @if ($latest_orders->isEmpty())
             <x-empty-state icon="clipboard-list" title="Belum ada pesanan">
                 Pesanan dari pembeli akan tampil di sini.
+                <x-slot:action><x-button :href="route('admin.customers.index')" icon="users">Lihat pelanggan</x-button></x-slot:action>
             </x-empty-state>
         @else
             <x-data-table :headers="['Pesanan', 'Pelanggan', 'Tujuan', ['label' => 'Jumlah', 'align' => 'right'], 'Status', 'Bayar']">

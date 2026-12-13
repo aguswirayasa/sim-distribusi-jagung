@@ -34,6 +34,6 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        return redirect($user->homeUrl());
+        return redirect($user->homeUrl())->with('success', 'Akun pembeli Anda sudah dibuat. Buat pesanan pertama dari tombol Buat pesanan.');
     }
 }

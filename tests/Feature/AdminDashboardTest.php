@@ -73,7 +73,7 @@ describe('with data', function () {
             ->assertSee(format_id_number($stock['available']))
             ->assertSee(kg($stock['on_hand']))
             ->assertSee(kg($stock['allocated']))
-            ->assertSeeInOrder(['Stok tersedia', 'Perlu tindakan', 'Total piutang', 'Jagung terkirim per bulan', 'Pesanan terbaru']);
+            ->assertSeeInOrder(['Stok tersedia', 'Perlu tindakan', 'Total sisa tagihan', 'Jagung terkirim per bulan', 'Pesanan terbaru']);
     });
 
     it('links each count to the filtered list that already exists', function () {

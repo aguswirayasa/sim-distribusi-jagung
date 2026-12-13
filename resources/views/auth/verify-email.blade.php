@@ -5,7 +5,7 @@
 
     @if (session('status') == 'verification-link-sent')
         <div class="mb-4 font-bold text-sm text-primary">
-            {{ __('A new verification link has been sent to the email address you provided during registration.') }}
+            Tautan verifikasi baru sudah dikirim ke email yang Anda daftarkan.
         </div>
     @endif
 
@@ -15,7 +15,7 @@
 
             <div>
                 <x-primary-button>
-                    {{ __('Resend Verification Email') }}
+                    Kirim ulang email verifikasi
                 </x-primary-button>
             </div>
         </form>
@@ -24,7 +24,7 @@
             @csrf
 
             <button type="submit" class="underline text-sm text-ink-muted hover:text-ink rounded-md focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-focus">
-                {{ __('Log Out') }}
+                Keluar
             </button>
         </form>
     </div>

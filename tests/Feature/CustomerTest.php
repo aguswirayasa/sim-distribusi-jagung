@@ -102,7 +102,7 @@ describe('registration', function () {
 
         $this->from('/register')->post('/register', buyerRegistration())
             ->assertRedirect('/register')
-            ->assertSessionHasErrors('email');
+            ->assertSessionHasErrors(['email' => 'Email sudah terdaftar. Masuk, atau pakai email lain.']);
 
         $this->assertGuest();
         expect(User::count())->toBe(1)->and(Customer::count())->toBe(0);
@@ -203,7 +203,7 @@ describe('buyer account deletion', function () {
         $customer = Customer::factory()->withUser()->create();
         $user = $customer->user;
 
-        $this->actingAs($user)->get('/profile')->assertSee('Hapus Akun');
+        $this->actingAs($user)->get('/profile')->assertSee('Hapus akun');
 
         $this->actingAs($user)->delete('/profile', ['password' => 'password'])
             ->assertSessionHasNoErrors()

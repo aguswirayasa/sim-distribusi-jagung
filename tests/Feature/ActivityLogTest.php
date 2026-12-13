@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\DomainRuleException;
 use App\Models\Customer;
 use App\Models\Driver;
 use App\Models\User;
@@ -40,6 +41,7 @@ it('A-14 logs each service action once, with the actor and the order', function 
     $admin = $this->admin->id;
 
     expect(loggedEvents())->toBe([
+        ['stock.recorded', 'persediaan', $admin], // the stock-in in beforeEach (T6.6)
         ['order.submitted', 'pesanan', $buyer],
         ['offer.sent', 'pesanan', $admin],
         ['offer.accepted', 'pesanan', $buyer],
@@ -50,7 +52,7 @@ it('A-14 logs each service action once, with the actor and the order', function 
         ['payment.deleted', 'pembayaran', $admin],
     ]);
 
-    expect(Activity::pluck('subject_id')->unique()->all())->toBe([$this->order->id])
+    expect(Activity::where('log_name', '!=', 'persediaan')->pluck('subject_id')->unique()->values()->all())->toBe([$this->order->id])
         ->and(Activity::where('event', 'offer.sent')->value('description'))->toBe("Penawaran Rp 5.200/kg dikirim untuk {$this->order->code}, total Rp 26.000.000, berlaku hingga ".tanggal(today()->addDays(2)).'.')
         ->and(Activity::where('event', 'shipment.dispatched')->value('description'))->toBe("Pengiriman {$shipment->code} berangkat; stok keluar 5.000 kg.")
         ->and(Activity::where('event', 'payment.recorded')->first()->properties['amount'])->toBe('10000000.00');
@@ -69,12 +71,65 @@ it('logs rejections, expiry, reschedules and cancellations', function () {
     $this->workflow->cancelByAdmin($this->order->refresh(), $this->admin, 'Truk rusak');
 
     expect(array_column(loggedEvents(), 0))->toBe([
-        'order.submitted', 'offer.sent', 'offer.rejected', 'offer.sent', 'offer.expired',
+        'stock.recorded', 'order.submitted', 'offer.sent', 'offer.rejected', 'offer.sent', 'offer.expired',
         'offer.sent', 'offer.accepted', 'shipment.scheduled', 'shipment.rescheduled', 'order.cancelled',
     ])
         ->and(Activity::where('event', 'offer.rejected')->value('description'))->toEndWith('Alasan: Terlalu mahal')
         ->and(Activity::where('event', 'offer.expired')->value('causer_id'))->toBeNull()
         ->and(Activity::where('event', 'order.cancelled')->value('description'))->toBe("Pesanan {$this->order->code} dibatalkan oleh admin.");
+});
+
+describe('stock (T6.6)', function () {
+    it('logs each stock-in once, with the actor, the movement and the note', function () {
+        $movement = app(StockService::class)->recordIn('12500', '2026-12-03', 'Beli dari petani, Desa Contoh', $this->admin);
+
+        $entry = Activity::where('event', 'stock.recorded')->latest('id')->first();
+
+        expect(Activity::where('event', 'stock.recorded')->count())->toBe(2) // one from beforeEach
+            ->and($entry->log_name)->toBe('persediaan')
+            ->and($entry->causer_id)->toBe($this->admin->id)
+            ->and($entry->subject->is($movement))->toBeTrue()
+            ->and($entry->description)->toBe('Stok masuk 12.500 kg dicatat, tanggal 3 Des 2026. Catatan: Beli dari petani, Desa Contoh')
+            ->and($entry->properties['qty_kg'])->toBe('12500.00');
+    });
+
+    it('logs each adjustment once with its sign and reason', function () {
+        app(StockService::class)->recordAdjustment('-150', 'Susut timbangan', $this->admin);
+        app(StockService::class)->recordAdjustment('25.5', 'Hitung ulang', $this->admin);
+
+        expect(Activity::where('event', 'stock.adjusted')->orderBy('id')->pluck('description')->all())->toBe([
+            'Penyesuaian stok −150 kg dicatat. Alasan: Susut timbangan',
+            'Penyesuaian stok +25,5 kg dicatat. Alasan: Hitung ulang',
+        ]);
+    });
+
+    it('logs nothing when the service refuses the write', function () {
+        // Allocate 5.000 kg, then try to push on hand below it.
+        $offer = $this->workflow->sendOffer($this->order, '5200', $this->admin);
+        $this->workflow->accept($offer, $this->buyer->user);
+        $before = Activity::count();
+
+        expect(fn () => app(StockService::class)->recordAdjustment('-46000', 'Terlalu banyak', $this->admin))
+            ->toThrow(DomainRuleException::class)
+            ->and(fn () => app(StockService::class)->recordIn('0', today(), null, $this->admin))
+            ->toThrow(DomainRuleException::class);
+
+        expect(Activity::count())->toBe($before)
+            ->and(Activity::where('event', 'stock.adjusted')->exists())->toBeFalse();
+    });
+
+    it('logs the stock pages\' forms too, and the log links to the stock page', function () {
+        $this->actingAs($this->admin)
+            ->post(route('admin.stock.in.store'), ['_form' => 'stock-in', 'qty_kg' => '1000', 'moved_at' => today()->toDateString(), 'source_note' => 'Dari form'])
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($this->admin)->get(route('admin.activity.index', ['kategori' => 'persediaan']))
+            ->assertOk()
+            ->assertSee('Stok masuk 1.000 kg dicatat')
+            ->assertSee('Lihat persediaan')
+            ->assertSee(route('admin.stock.index'), false)
+            ->assertDontSee('Lihat pesanan');
+    });
 });
 
 describe('page', function () {

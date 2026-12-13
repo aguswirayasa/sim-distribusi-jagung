@@ -111,7 +111,7 @@
 
         <x-card title="Stok dan penawaran">
             <div class="grid gap-5 sm:grid-cols-2">
-                <x-input name="low_stock_kg" label="Batas stok menipis" type="number" step="0.01" min="0" inputmode="decimal" suffix="kg" :value="$settings['low_stock_kg']" required help="Di bawah angka ini, halaman persediaan menandai Stok menipis." />
+                <x-input name="low_stock_kg" label="Batas stok menipis" type="number" step="0.01" min="0" inputmode="decimal" suffix="kg" :value="(string) (float) $settings['low_stock_kg']" required help="Di bawah angka ini, halaman persediaan menandai stok menipis." />
                 <x-input name="offer_valid_days" label="Masa berlaku penawaran" type="number" step="1" min="1" max="30" inputmode="numeric" suffix="hari" :value="$settings['offer_valid_days']" required help="Tanggal berlaku penawaran baru diisi otomatis dari angka ini." />
             </div>
         </x-card>

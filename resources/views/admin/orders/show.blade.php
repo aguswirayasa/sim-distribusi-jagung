@@ -31,7 +31,7 @@
     <div class="grid items-start gap-6 lg:grid-cols-3">
         <div class="min-w-0 space-y-6 lg:col-span-2">
             @if ($status === App\Enums\OrderStatus::Dibatalkan)
-                <x-flash type="warning" :message="'Dibatalkan '.($order->canceller?->isAdmin() ? 'oleh admin '.$order->canceller->name : 'oleh pembeli').' pada '.waktu($order->cancelled_at).($order->cancel_reason ? '. Alasan: '.$order->cancel_reason : '.')" />
+                <x-flash type="warning" :message="'Dibatalkan '.($order->canceller?->isAdmin() ? 'oleh '.$order->canceller->name.' (admin)' : 'oleh pembeli').' pada '.waktu($order->cancelled_at).($order->cancel_reason ? '. Alasan: '.$order->cancel_reason : '.')" />
             @endif
 
             {{-- Offer form (R2): only while the order can receive an offer. --}}

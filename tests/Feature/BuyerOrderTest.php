@@ -93,6 +93,24 @@ describe('create', function () {
             ->and(app(StockService::class)->available())->toBe('20000.00');
     });
 
+    it('T6.5 renders the quantity as a decimal text field, so "8.000" and "1.250,5" can be typed', function () {
+        $html = $this->actingAs($this->buyer)->get(route('buyer.orders.create'))->assertOk()->getContent();
+
+        preg_match('/<input\s+id="qty_kg"[^>]*>/', $html, $m);
+
+        expect($m[0] ?? '')->toContain('type="text"')
+            ->toContain('inputmode="decimal"')
+            ->not->toContain('min=')
+            ->not->toContain('step=');
+    });
+
+    it('T6.5 shows one message for a quantity that is not a number', function () {
+        $this->actingAs($this->buyer)->post(route('buyer.orders.store'), validOrder(['qty_kg' => 'abc']))
+            ->assertSessionHasErrors(['qty_kg' => 'Jumlah harus berupa angka dalam kg.']);
+
+        expect(session('errors')->getBag('default')->get('qty_kg'))->toHaveCount(1);
+    });
+
     it('reads a quantity typed with thousand dots or a decimal comma', function (string $typed, string $stored) {
         $this->actingAs($this->buyer)->post(route('buyer.orders.store'), validOrder(['qty_kg' => $typed]))
             ->assertSessionHasNoErrors();

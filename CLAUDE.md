@@ -61,3 +61,13 @@ No MySQL here? `apt-get install -y mysql-server && service mysql start`, then cr
 For a UI task, also attach a screenshot at 1440 px and at 390 px wide. There must be no horizontal scroll at 390 px.
 
 In the screenshot pass, open each confirm modal you touched and click its confirm button; a feature test that posts to the route does not prove the button can be clicked.
+
+**Screens sweep (`npm run screens`).** `tests/Browser/screens.spec.js` opens every GET route (read from `php artisan route:list`) as a guest, the admin and each demo buyer, at 1440 and 390 px, and saves the screenshots to `docs/screens/`. It fails on a horizontal scroll, a console or page error, a 4xx/5xx, a confirm button covered by its modal's backdrop (it opens every `<x-modal>` trigger but never confirms), an unlabelled form control, an unnamed button or link, a missing `aria-current`, or a chip below 4.5:1 contrast. Run it on demo data, against any running copy of the app:
+
+```bash
+php artisan migrate:fresh --seed          # APP_ENV=local, SEED_ADMIN_PASSWORD set in .env
+php artisan serve                         # in another terminal
+npm run screens -- http://127.0.0.1:8000  # SCREENS_ONLY=orders limits it to matching route names
+```
+
+It uses the preinstalled Playwright (do not `npm install` it) and compresses the PNGs with `pngquant` when that is installed. A UI task runs it before its PR; the sweep never submits a dialog, so still click the confirm button of each modal you touched yourself.

@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Enums\OrderStatus;
 use App\Enums\StockMovementType;
+use App\Events\StockAdjusted;
+use App\Events\StockRecorded;
 use App\Exceptions\DomainRuleException;
 use App\Exceptions\InsufficientStockException;
 use App\Models\Shipment;
@@ -103,13 +105,17 @@ class StockService
         return DB::transaction(function () use ($qty, $date, $note, $by) {
             $this->lockLedger();
 
-            return StockMovement::create([
+            $movement = StockMovement::create([
                 'type' => StockMovementType::In,
                 'qty_kg' => $qty,
                 'moved_at' => Carbon::parse($date)->toDateString(),
                 'source_note' => $note,
                 'recorded_by' => $by->id,
             ]);
+
+            StockRecorded::dispatch($movement, $by);
+
+            return $movement;
         });
     }
 
@@ -139,13 +145,17 @@ class StockService
                 ));
             }
 
-            return StockMovement::create([
+            $movement = StockMovement::create([
                 'type' => StockMovementType::Adjustment,
                 'qty_kg' => $qty,
                 'moved_at' => Carbon::parse($date ?? now())->toDateString(),
                 'source_note' => $note,
                 'recorded_by' => $by->id,
             ]);
+
+            StockAdjusted::dispatch($movement, $by);
+
+            return $movement;
         });
     }
 

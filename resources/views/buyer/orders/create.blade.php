@@ -10,7 +10,8 @@
             <x-card class="lg:col-span-2">
                 <form method="POST" action="{{ route('buyer.orders.store') }}" class="grid gap-4 md:grid-cols-2">
                     @csrf
-                    <x-input name="qty_kg" label="Jumlah" type="number" step="0.01" min="0.01" inputmode="decimal" suffix="kg" help="Dalam kilogram, mis. 8000 untuk 8 ton." required class="md:col-span-2" />
+                    {{-- Text, not number: ParsesIndonesianNumbers takes "8.000" and "1.250,5", which a number input cannot hold (as the admin price field, PR #5). --}}
+                    <x-input name="qty_kg" label="Jumlah" inputmode="decimal" autocomplete="off" suffix="kg" help="Dalam kilogram, mis. 8.000 untuk 8 ton." required class="md:col-span-2" />
                     <x-select name="destination_regency" label="Kabupaten tujuan" :options="array_combine($regencies, $regencies)" :value="in_array($customer->regency, $regencies, true) ? $customer->regency : null" placeholder="Pilih kabupaten" required />
                     <x-input name="requested_date" label="Tanggal kirim yang diinginkan" type="date" :min="today()->toDateString()" help="Opsional. Jadwal pasti ditentukan admin." />
                     <x-textarea name="destination_address" label="Alamat tujuan" :value="$customer->address" rows="3" help="Diisi dari profil Anda; ubah bila tujuannya berbeda." required class="md:col-span-2" />

@@ -15,6 +15,7 @@
         @if ($notifications->isEmpty())
             <x-empty-state icon="bell" title="Belum ada notifikasi">
                 {{ $area === 'admin' ? 'Pesanan baru dan respons pembeli akan muncul di sini.' : 'Penawaran harga dan kabar pesanan Anda akan muncul di sini.' }}
+                <x-slot:action><x-button :href="route($area.'.orders.index')" icon="clipboard-list">{{ $area === 'admin' ? 'Lihat pesanan' : 'Lihat pesanan saya' }}</x-button></x-slot:action>
             </x-empty-state>
         @else
             <ul class="divide-y divide-line">
