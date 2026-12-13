@@ -15,10 +15,12 @@ use App\Models\ShipmentStatusLog;
 use App\Models\StockMovement;
 use App\Models\User;
 use App\Models\Vehicle;
+use App\Services\PaymentService;
 use App\Services\StockService;
 use App\Support\Settings;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DemoSeeder;
+use Illuminate\Support\Facades\Storage;
 
 function withDemoEnv(?string $value): void
 {
@@ -37,6 +39,7 @@ beforeEach(function () {
     $this->originalPassword = $_SERVER['SEED_ADMIN_PASSWORD'] ?? null;
     withDemoEnv('demo-password-123');
     $this->app['env'] = 'local';
+    Storage::fake(PaymentService::PROOF_DISK); // the demo proof PNG
 });
 
 afterEach(function () {
@@ -152,4 +155,20 @@ it('lets demo buyers log in with the seed password', function () {
 
     $this->post('/login', ['email' => 'pembeli1@demo.test', 'password' => 'demo-password-123'])
         ->assertRedirect(route('buyer.dashboard', absolute: false));
+});
+
+it('stores one DATA DEMO transfer proof, which the owner and the admin can open', function () {
+    $this->seed(DatabaseSeeder::class);
+    $this->app['env'] = 'testing';
+
+    $payment = Payment::whereNotNull('proof_path')->sole();
+    $buyer = $payment->order->customer->user;
+
+    expect($payment->notes)->toBe(DemoSeeder::MARKER)
+        ->and($buyer->email)->toBe('pembeli2@demo.test');
+    Storage::disk(PaymentService::PROOF_DISK)->assertExists($payment->proof_path);
+    expect(substr(Storage::disk(PaymentService::PROOF_DISK)->get($payment->proof_path), 0, 8))->toBe("\x89PNG\r\n\x1a\n");
+
+    $this->actingAs($buyer)->get(route('buyer.payments.proof', $payment))->assertOk()->assertHeader('content-type', 'image/png');
+    $this->actingAs(User::where('role', Role::Admin)->first())->get(route('admin.payments.proof', $payment))->assertOk();
 });

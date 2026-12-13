@@ -15,11 +15,13 @@ use App\Models\Shipment;
 use App\Models\ShipmentStatusLog;
 use App\Models\User;
 use App\Models\Vehicle;
+use App\Services\PaymentService;
 use App\Services\StockService;
 use App\Support\Settings;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
 /**
@@ -174,7 +176,7 @@ class DemoSeeder extends Seeder
         // Delivered, partly paid.
         $order = $this->order(2, '12000', 20, OrderStatus::Selesai, '5150', approvedDaysAgo: 19);
         $this->shipment($order, 2, 2, departedDaysAgo: 18, deliveredDaysAgo: 17);
-        $this->payment($order, '30000000', 16);
+        $this->payment($order, '30000000', 16, withProof: true);
 
         // Closed by the admin after the buyer rejected the offer.
         $order = $this->order(2, '6000', 14, OrderStatus::Dibatalkan);
@@ -350,17 +352,49 @@ class DemoSeeder extends Seeder
         ]);
     }
 
-    private function payment(Order $order, string $amount, int $daysAgo): void
+    private function payment(Order $order, string $amount, int $daysAgo, bool $withProof = false): void
     {
+        $proof = $withProof ? $this->demoProof($order) : null;
+
         Payment::create([
             'order_id' => $order->id,
             'paid_at' => $this->daysAgo($daysAgo)->toDateString(),
             'amount' => $amount,
             'bank_name' => 'Bank Demo',
             'reference_no' => sprintf('DEMO-%s-%02d', $order->code, $order->payments()->count() + 1),
+            'proof_path' => $proof,
             'notes' => self::MARKER,
             'recorded_by' => $this->admin->id,
         ]);
+    }
+
+    /**
+     * A small generated PNG marked DATA DEMO, stored where PaymentService keeps
+     * proofs, so the proof pages (admin and buyer) have something to open.
+     */
+    private function demoProof(Order $order): string
+    {
+        $path = "payment-proofs/{$order->id}/demo-bukti-transfer.png";
+
+        if (function_exists('imagecreatetruecolor')) {
+            $image = imagecreatetruecolor(320, 160);
+            imagefill($image, 0, 0, imagecolorallocate($image, 0xF7, 0xF8, 0xF2));
+            $ink = imagecolorallocate($image, 0x11, 0x11, 0x11);
+            imagestring($image, 5, 20, 40, 'BUKTI TRANSFER', $ink);
+            imagestring($image, 4, 20, 70, $order->code.' - Bank Demo', $ink);
+            imagestring($image, 5, 20, 110, self::MARKER, imagecolorallocate($image, 0x2F, 0x6B, 0x3D));
+            ob_start();
+            imagepng($image);
+            $png = (string) ob_get_clean();
+            imagedestroy($image);
+        } else {
+            // 1 × 1 px PNG when GD is not installed.
+            $png = (string) base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP89+5dPQAI2gO7mKnUzQAAAABJRU5ErkJggg==');
+        }
+
+        Storage::disk(PaymentService::PROOF_DISK)->put($path, $png);
+
+        return $path;
     }
 
     /** That day at that time, but never in the future. */

@@ -93,7 +93,7 @@ Kasus black box yang juga diuji otomatis (nama uji memuat ID-nya):
 | `tests/Feature/CheckboxComponentTest.php` | 5 | 23 | ✅ | ✅ |
 | `tests/Feature/ComponentsTest.php` | 9 | 66 | ✅ | ✅ |
 | `tests/Feature/CustomerTest.php` | 27 | 133 | ✅ | ✅ |
-| `tests/Feature/DemoSeederTest.php` | 6 | 116 | ✅ | ✅ |
+| `tests/Feature/DemoSeederTest.php` | 7 | 124 | ✅ | ✅ |
 | `tests/Feature/DomainModelTest.php` | 25 | 105 | ✅ | ✅ |
 | `tests/Feature/DriverTest.php` | 15 | 50 | ✅ | ✅ |
 | `tests/Feature/ExampleTest.php` | 1 | 1 | ✅ | ✅ |
@@ -102,7 +102,7 @@ Kasus black box yang juga diuji otomatis (nama uji memuat ID-nya):
 | `tests/Feature/NotificationTest.php` | 18 | 79 | ✅ | ✅ |
 | `tests/Feature/OrderWorkflowTest.php` | 63 | 209 | ✅ | ✅ |
 | `tests/Feature/PaymentPagesTest.php` | 33 | 128 | ✅ | ✅ |
-| `tests/Feature/PaymentServiceTest.php` | 26 | 73 | ✅ | ✅ |
+| `tests/Feature/PaymentServiceTest.php` | 29 | 88 | ✅ | ✅ |
 | `tests/Feature/ProfileTest.php` | 7 | 29 | ✅ | ✅ |
 | `tests/Feature/ReportPageTest.php` | 23 | 107 | ✅ | ✅ |
 | `tests/Feature/ReportServiceTest.php` | 16 | 107 | ✅ | ✅ |
@@ -116,5 +116,5 @@ Kasus black box yang juga diuji otomatis (nama uji memuat ID-nya):
 | `tests/Unit/EnumsTest.php` | 90 | 192 | ✅ | ✅ |
 | `tests/Unit/ExampleTest.php` | 1 | 1 | ✅ | ✅ |
 | `tests/Unit/HelpersTest.php` | 19 | 25 | ✅ | ✅ |
-| **Total (43 files)** | **929** | **3279** | ✅ 928 passed, 1 skipped | ✅ 929 passed, 0 skipped |
+| **Total (43 files)** | **933** | **3302** | ✅ 932 passed, 1 skipped | ✅ 933 passed, 0 skipped |
 
