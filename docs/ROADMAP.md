@@ -14,8 +14,8 @@ How to work a task is in [`CLAUDE.md`](../CLAUDE.md). The feature IDs (A-xx, B-x
 | M3 Orders & price offers | `v0.3.0` | Thu 10 – Sat 12 Dec | T3.1 `done` · T3.2 `done` · T3.3 `done` · T3.4 `done` · T3.5 `done` · T3.6 `done` |
 | M4 Shipments & payments | `v0.4.0` | Mon 14 – Wed 16 Dec | T4.1 `done` · T4.2 `done` · T4.3 `done` · T4.4 `done` · T4.5 `done` · T4.6 `done` |
 | M5 Reports & dashboards | `v0.5.0` | Thu 17 – Fri 18 Dec | T5.0 `done` · T5.1 `done` · T5.2 `done` · T5.3 `done` · T5.4 `done` · T5.5 `done` · T5.6 `done` |
-| M6 Hardening | `v1.0.0-rc.1` | Sat 19 – Sun 20 Dec | T6.1 `review` · T6.2 `review` · T6.3 `review` · T6.4 `review` · T6.5 `review` · T6.6 `review` |
-| M7 Testing & release | `v1.0.0` | 21 Dec – 14 Jan | T7.1 `todo` · T7.2 `todo` · T7.3 `todo` · H7.4 `human` · H7.5 `human` |
+| M6 Hardening | `v1.0.0-rc.1` | Sat 19 – Sun 20 Dec | T6.1 `done` · T6.2 `done` · T6.3 `done` · T6.4 `done` · T6.5 `done` · T6.6 `done` |
+| M7 Testing & release | `v1.0.0` | 21 Dec – 14 Jan | T7.0 `todo` · T7.1 `in-progress` · T7.2 `in-progress` · T7.3 `todo` · H7.4 `human` · H7.5 `human` |
 
 Status values: `todo` → `in-progress` → `review` (PR open) → `done` (merged). `human` = done by the student or the owner, not an agent.
 
@@ -359,6 +359,10 @@ All tasks depend on **T0.4 + T1.2** in addition to anything listed. Lanes A–F 
 ---
 
 ## M7 Testing and release (`v1.0.0`)
+
+### T7.0 User-trial kit
+- **Depends on:** M6 · **Owns:** `docs/testing/user-trial.md`, `.github/ISSUE_TEMPLATE/temuan-uji-pengguna.md`
+- **Do:** turn PLAN §11.3 into a task sheet for the owner and 1–2 buyers (tasks with a success criterion and a time box), an observation table, a short satisfaction questionnaire, and a findings log whose rows become T7.3 issues through the issue template. Prepares H7.4.
 
 ### T7.1 Deployment guide and production config
 - **Depends on:** M6 · **Owns:** `docs/DEPLOY.md`, `.env.example`, `config/*` production defaults
