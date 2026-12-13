@@ -177,8 +177,8 @@ function pageChecks() {
 
     // The signed-in shell marks where you are: a sidebar or top-bar link to this very page carries
     // aria-current="page", and the main nav has exactly one current item when one of its links matches.
-    // (The brand mark, the link holding the lime bars, goes home from anywhere and is left out.)
-    for (const a of document.querySelectorAll('#app-sidebar a[href]:not(:has(.bg-accent)), header a[href]:not(:has(.bg-accent))')) {
+    // (The brand mark, <x-brand> with data-brand, goes home from anywhere and is left out.)
+    for (const a of document.querySelectorAll('#app-sidebar a[href]:not([data-brand]), header a[href]:not([data-brand])')) {
         const target = new URL(a.href, location.href);
         if (target.origin === location.origin && target.pathname === location.pathname && target.pathname !== '/' && a.getAttribute('aria-current') !== 'page') {
             problems.push(`link to the current page without aria-current: ${describe(a)} "${accessibleName(a)}"`);

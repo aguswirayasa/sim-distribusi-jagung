@@ -22,8 +22,6 @@
         .right { text-align: right; }
 
         .brand td { vertical-align: middle; }
-        .mark { width: 40px; height: 40px; background: #2F6B3D; border-radius: 8px; position: relative; }
-        .bar { position: absolute; bottom: 9px; width: 6px; background: #ABF600; border-radius: 2px; }
         .brand-name { font-size: 14pt; font-weight: bold; }
 
         .title { margin-top: 14px; padding: 12px 0; border-top: 2px solid #2F6B3D; border-bottom: 1px solid #DCE2DA; }
@@ -60,11 +58,7 @@
     <table class="brand">
         <tr>
             <td style="width: 50px;">
-                <div class="mark">
-                    <div class="bar" style="left: 8px; height: 12px;"></div>
-                    <div class="bar" style="left: 17px; height: 22px;"></div>
-                    <div class="bar" style="left: 26px; height: 16px;"></div>
-                </div>
+                <img src="{{ public_path('images/logo-mark.svg') }}" width="40" height="40" alt="">
             </td>
             <td>
                 <div class="brand-name">{{ $business['name'] ?: 'UD Prasetya' }}</div>
