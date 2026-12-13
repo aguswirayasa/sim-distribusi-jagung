@@ -76,7 +76,7 @@ Put the label and its chip class on the PHP enum (`OrderStatus::label()`, `Order
 
 ## 6. Brand mark
 
-Use Cornlight's mark again in its own colours: a 40×40 rounded `primary` square with three lime bars of different heights (corn-stalk / bar-chart). Next to it: **"UD Prasetya"**, with *"Distribusi jagung"* in `ink-muted` below. Use the same mark on the landing page, login and PDFs.
+The mark is a 40×40 rounded `primary` square holding an ear of corn: `maize` kernels in staggered columns, standing in two `accent` husk leaves. `public/images/logo-mark.svg` (also `public/favicon.svg`) is the same drawing for the favicon and PDFs. Next to it: **"UD Prasetya"**, with *"Distribusi jagung"* in `ink-muted` below. Use the same mark on the landing page, login and PDFs.
 
 ## 7. Rules carried over from Cornlight
 

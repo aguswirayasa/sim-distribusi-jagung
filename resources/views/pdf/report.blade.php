@@ -31,8 +31,6 @@
         .nowrap { white-space: nowrap; }
 
         .brand td { vertical-align: middle; }
-        .mark { width: 34px; height: 34px; background: #2F6B3D; border-radius: 7px; position: relative; }
-        .bar { position: absolute; bottom: 8px; width: 5px; background: #ABF600; border-radius: 2px; }
         .brand-name { font-size: 12pt; font-weight: bold; }
 
         .title { margin-top: 10px; padding: 9px 0; border-top: 2px solid #2F6B3D; border-bottom: 1px solid #DCE2DA; }
@@ -74,11 +72,7 @@
     <table class="brand">
         <tr>
             <td style="width: 44px;">
-                <div class="mark">
-                    <div class="bar" style="left: 7px; height: 10px;"></div>
-                    <div class="bar" style="left: 14.5px; height: 18px;"></div>
-                    <div class="bar" style="left: 22px; height: 13px;"></div>
-                </div>
+                <img src="{{ public_path('images/logo-mark.svg') }}" width="34" height="34" alt="">
             </td>
             <td>
                 <div class="brand-name">{{ $business['name'] ?: 'UD Prasetya' }}</div>
