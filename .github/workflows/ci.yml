@@ -45,6 +45,9 @@ jobs:
       - name: Code style (Pint)
         run: vendor/bin/pint --test
 
+      - name: Backup script .env parser (self-test)
+        run: bash scripts/backup.sh --self-test
+
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
